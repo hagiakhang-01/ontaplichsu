@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Trắc Nghiệm Lịch Sử 1945 - 1975</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    /* Custom scrollbar for Question Palette & Manager */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .correct-highlight {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+    .tag-hidden .q-tag { display: none !important; }
+    .exp-hidden .q-exp { display: none !important; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200">
+
+  <!-- Toast / Message Box (Replacing alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700 animate-fadeIn">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition">Hủy</button>
+        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+            <i class="fa-solid fa-landmark text-base sm:text-lg"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 dark:text-white truncate leading-tight">Lịch Sử Việt Nam 1945–1975</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Ôn tập trắc nghiệm 4MCQ & Đúng/Sai</p>
+          </div>
+        </div>
+
+        <!-- Mode & Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Mode Switcher (Desktop) -->
+          <div class="hidden md:flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button onclick="setMode('practice')" id="btn-mode-practice" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-book-open"></i> Luyện tập
+            </button>
+            <button onclick="setMode('exam')" id="btn-mode-exam" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-stopwatch"></i> Thi thử
+            </button>
+          </div>
+
+          <button onclick="openManagerModal()" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 border border-blue-200 dark:border-blue-800">
+            <i class="fa-solid fa-database"></i>
+            <span class="hidden sm:inline">Quản lý câu hỏi</span>
+          </button>
+
+          <button onclick="toggleDarkMode()" title="Chế độ Sáng/Tối" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition border border-slate-200 dark:border-slate-700">
+            <i id="dark-icon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Mode Switcher -->
+      <div class="flex md:hidden pb-2.5 gap-2">
+        <button onclick="setMode('practice')" id="btn-mode-practice-m" class="flex-1 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-book-open"></i> Luyện tập
+        </button>
+        <button onclick="setMode('exam')" id="btn-mode-exam-m" class="flex-1 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-stopwatch"></i> Thi thử tính giờ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- Notice Banner -->
+    <div class="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 text-xs sm:text-sm flex items-start gap-2.5">
+      <i class="fa-solid fa-circle-info mt-0.5 text-amber-600 dark:text-amber-400 shrink-0"></i>
+      <div>
+        <strong>Lưu ý dữ liệu:</strong> Đáp án đúng đã được gán chuẩn theo kiến thức Lịch sử Việt Nam (và được <strong>tô đậm / gạch chân</strong> khi hiển thị đáp án). Bạn có thể tự do thêm, sửa hoặc cập nhật đáp án trong mục <strong>Quản lý câu hỏi</strong> (tự động lưu vào trình duyệt).
+      </div>
+    </div>
+
+    <!-- Exam Control Bar (Shown only in Exam Mode) -->
+    <div id="exam-bar" class="hidden mb-5 p-4 rounded-2xl bg-gradient-to-r from-blue-900 to-indigo-900 text-white shadow-lg border border-blue-800">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center">
+            <i class="fa-solid fa-hourglass-half text-xl"></i>
+          </div>
+          <div>
+            <div class="text-xs text-blue-200 uppercase tracking-wider font-semibold">Thời gian làm bài</div>
+            <div id="exam-timer" class="text-2xl sm:text-3xl font-extrabold font-mono tracking-wider">30:00</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="exam-setup-controls" class="flex items-center gap-2">
+            <select id="exam-duration" class="px-3 py-2 rounded-xl bg-white/15 border border-white/25 text-white text-sm font-medium focus:outline-none">
+              <option value="15" class="text-slate-900">15 phút</option>
+              <option value="30" selected class="text-slate-900">30 phút</option>
+              <option value="45" class="text-slate-900">45 phút</option>
+              <option value="60" class="text-slate-900">60 phút</option>
+            </select>
+            <button onclick="startExam()" id="btn-start-exam" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-play"></i> Bắt đầu thi
+            </button>
+          </div>
+          <button onclick="submitExam(false)" id="btn-submit-exam" class="hidden px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i> Nộp bài
+          </button>
+          <button onclick="resetExam()" id="btn-reset-exam" class="hidden px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-right"></i> Thi lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Exam Result Summary -->
+      <div id="exam-result" class="hidden mt-4 pt-4 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-xs text-blue-200">Điểm số (thang 10)</div>
+          <div id="res-score" class="text-2xl font-extrabold text-amber-300">0.00</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-xs text-blue-200">Số câu đúng (4MCQ)</div>
+          <div id="res-mcq" class="text-xl font-bold text-emerald-300">0/0</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-xs text-blue-200">Số ý đúng (TF)</div>
+          <div id="res-tf" class="text-xl font-bold text-sky-300">0/0</div>
+        </div>
+        <div class="bg-white/10 rounded-xl p-2.5">
+          <div class="text-xs text-blue-200">Tỷ lệ hoàn thành</div>
+          <div id="res-answered" class="text-xl font-bold text-white">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Utility Toolbar -->
+    <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-3 sm:p-4 mb-5 space-y-3">
+      <!-- Row 1: Lesson Filters & Type Filters -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Lesson Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1 shrink-0"><i class="fa-solid fa-layer-group"></i> Bài học:</span>
+          <button onclick="setLessonFilter('ALL')" data-lesson="ALL" class="lesson-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Tất cả (<span id="count-all">0</span>)</button>
+          <button onclick="setLessonFilter('Bài 6')" data-lesson="Bài 6" class="lesson-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Bài 6 (<span id="count-b6">0</span>)</button>
+          <button onclick="setLessonFilter('Bài 7')" data-lesson="Bài 7" class="lesson-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Bài 7 (<span id="count-b7">0</span>)</button>
+          <button onclick="setLessonFilter('Bài 8')" data-lesson="Bài 8" class="lesson-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Bài 8 (<span id="count-b8">0</span>)</button>
+        </div>
+
+        <!-- Type Tabs -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1 shrink-0"><i class="fa-solid fa-list-check"></i> Phần:</span>
+          <button onclick="setTypeFilter('ALL')" data-type="ALL" class="type-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Cả 2 phần</button>
+          <button onclick="setTypeFilter('4MCQ')" data-type="4MCQ" class="type-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Phần I: 4MCQ</button>
+          <button onclick="setTypeFilter('TF')" data-type="TF" class="type-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">Phần II: Đúng/Sai</button>
+        </div>
+      </div>
+
+      <!-- Row 2: Search + Shuffle + Hide Tags + Reset Practice -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/80">
+        <!-- Search -->
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Tìm kiếm theo từ khóa trong câu hỏi hoặc đáp án..."
+            class="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition" />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="shuffleAll()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-shuffle"></i> Đảo đề & đáp án
+          </button>
+
+          <button onclick="toggleTags()" id="btn-toggle-tags" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-tag"></i> <span id="tag-toggle-label">Ẩn Tag</span>
+          </button>
+
+          <button onclick="toggleExplanations()" id="btn-toggle-exp" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-lightbulb"></i> <span id="exp-toggle-label">Ẩn giải thích</span>
+          </button>
+
+          <button onclick="resetPracticeAnswers()" id="btn-reset-practice" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 dark:bg-slate-700 dark:hover:bg-rose-900/30 text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-600 text-xs font-semibold transition flex items-center justify-center gap-1.5" title="Làm lại từ đầu">
+            <i class="fa-solid fa-eraser"></i> <span class="hidden sm:inline">Xóa lựa chọn</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Grid: Questions + Sticky Palette -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Questions List -->
+      <div id="questions-container" class="lg:col-span-8 xl:col-span-9 space-y-6">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Sticky Question Palette (Right Sidebar on Desktop, Collapsible on Mobile) -->
+      <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <button onclick="togglePaletteMobile()" class="w-full p-4 flex items-center justify-between text-left border-b border-slate-100 dark:border-slate-700 lg:cursor-default">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-table-cells text-blue-600 dark:text-blue-400"></i>
+              <h2 class="font-bold text-sm text-slate-900 dark:text-white">Danh sách câu hỏi</h2>
+              <span id="palette-count" class="text-xs px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold">0</span>
+            </div>
+            <i id="palette-chevron" class="fa-solid fa-chevron-down text-slate-400 lg:hidden transition-transform"></i>
+          </button>
+
+          <div id="palette-body" class="p-4 space-y-4">
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-500 dark:text-slate-400">Đã làm</div>
+                <div id="stat-done" class="font-bold text-slate-900 dark:text-white text-sm">0</div>
+              </div>
+              <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/60">
+                <div class="text-emerald-700 dark:text-emerald-400">Đúng</div>
+                <div id="stat-correct" class="font-bold text-emerald-700 dark:text-emerald-400 text-sm">0</div>
+              </div>
+              <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/60">
+                <div class="text-rose-700 dark:text-rose-400">Sai</div>
+                <div id="stat-wrong" class="font-bold text-rose-700 dark:text-rose-400 text-sm">0</div>
+              </div>
+            </div>
+
+            <!-- Palette Grid -->
+            <div id="palette-grid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-1.5 max-h-[55vh] overflow-y-auto pr-1">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200 dark:bg-slate-700"></span> Chưa làm</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-500"></span> Đã chọn</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Đúng</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span> Sai</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Question Manager Modal -->
+  <div id="manager-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-fadeIn">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-database"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Bảng Quản Lý Câu Hỏi</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Thêm, sửa, xóa câu hỏi (tự động lưu localStorage)</p>
+          </div>
+        </div>
+        <button onclick="closeManagerModal()" class="w-9 h-9 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Manager Tabs -->
+      <div class="px-4 sm:px-6 pt-3 flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 dark:border-slate-700">
+        <div class="flex gap-2">
+          <button onclick="switchManagerTab('list')" id="mgr-tab-list" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 transition">Danh sách câu hỏi</button>
+          <button onclick="switchManagerTab('form')" id="mgr-tab-form" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 transition">+ Thêm / Sửa câu hỏi</button>
+        </div>
+        <button onclick="restoreDefaultData()" class="mb-2 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i> Khôi phục dữ liệu gốc
+        </button>
+      </div>
+
+      <!-- Manager Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+        <!-- Tab 1: List -->
+        <div id="mgr-panel-list" class="space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="mgr-search" oninput="renderManagerTable()" placeholder="Lọc câu hỏi theo nội dung, bài hoặc mức độ..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
+            <select id="mgr-filter-type" onchange="renderManagerTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="ALL">Tất cả loại</option>
+              <option value="4MCQ">4MCQ</option>
+              <option value="TF">Đúng/Sai (TF)</option>
+            </select>
+            <select id="mgr-filter-lesson" onchange="renderManagerTable()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+              <option value="ALL">Tất cả bài</option>
+              <option value="Bài 6">Bài 6</option>
+              <option value="Bài 7">Bài 7</option>
+              <option value="Bài 8">Bài 8</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                <tr>
+                  <th class="px-3 py-2.5 font-semibold w-14">Loại</th>
+                  <th class="px-3 py-2.5 font-semibold w-20">Bài</th>
+                  <th class="px-3 py-2.5 font-semibold w-20">Tag</th>
+                  <th class="px-3 py-2.5 font-semibold">Nội dung câu hỏi</th>
+                  <th class="px-3 py-2.5 font-semibold w-24 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="mgr-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/80">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Add / Edit Form -->
+        <div id="mgr-panel-form" class="hidden max-w-2xl mx-auto">
+          <form id="question-form" onsubmit="saveQuestionForm(event)" class="space-y-4">
+            <input type="hidden" id="form-id" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Loại câu hỏi</label>
+                <select id="form-type" onchange="toggleFormTypeFields()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="4MCQ">Trắc nghiệm 4 lựa chọn (4MCQ)</option>
+                  <option value="TF">Trắc nghiệm Đúng/Sai (TF)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Bài học</label>
+                <select id="form-lesson" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="Bài 6">Bài 6 (Cách mạng tháng Tám)</option>
+                  <option value="Bài 7">Bài 7 (Kháng chiến chống Pháp)</option>
+                  <option value="Bài 8">Bài 8 (Kháng chiến chống Mỹ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mức độ</label>
+                <select id="form-level" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                  <option value="NB">NB (Nhận biết)</option>
+                  <option value="TH">TH (Thông hiểu)</option>
+                  <option value="VD">VD (Vận dụng)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nội dung câu hỏi *</label>
+              <textarea id="form-question" rows="3" required placeholder="Nhập nội dung câu hỏi..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40"></textarea>
+            </div>
+
+            <!-- 4MCQ Fields -->
+            <div id="form-mcq-fields" class="space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200">Các phương án A, B, C, D (chọn nút tròn để đánh dấu đáp án đúng)</div>
+              <div class="flex items-center gap-2">
+                <input type="radio" name="mcq-correct" value="0" checked class="w-4 h-4 text-blue-600" />
+                <span class="font-bold text-sm w-5">A.</span>
+                <input type="text" id="form-opt-0" placeholder="Nội dung phương án A" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="radio" name="mcq-correct" value="1" class="w-4 h-4 text-blue-600" />
+                <span class="font-bold text-sm w-5">B.</span>
+                <input type="text" id="form-opt-1" placeholder="Nội dung phương án B" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="radio" name="mcq-correct" value="2" class="w-4 h-4 text-blue-600" />
+                <span class="font-bold text-sm w-5">C.</span>
+                <input type="text" id="form-opt-2" placeholder="Nội dung phương án C" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="radio" name="mcq-correct" value="3" class="w-4 h-4 text-blue-600" />
+                <span class="font-bold text-sm w-5">D.</span>
+                <input type="text" id="form-opt-3" placeholder="Nội dung phương án D" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+
+            <!-- TF Fields -->
+            <div id="form-tf-fields" class="hidden space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-200">4 ý Đúng / Sai (chọn Đúng hoặc Sai và nhập giải thích cho từng ý)</div>
+              <div class="space-y-3" id="tf-form-rows">
+                <!-- 4 rows -->
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm w-5">a)</span>
+                    <input type="text" id="form-tf-0" placeholder="Nội dung ý a" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                    <select id="form-tf-ans-0" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                      <option value="true">Đúng</option><option value="false">Sai</option>
+                    </select>
+                  </div>
+                  <input type="text" id="form-tf-exp-0" placeholder="Giải thích ý a (tùy chọn)..." class="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300" />
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm w-5">b)</span>
+                    <input type="text" id="form-tf-1" placeholder="Nội dung ý b" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                    <select id="form-tf-ans-1" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                      <option value="true">Đúng</option><option value="false">Sai</option>
+                    </select>
+                  </div>
+                  <input type="text" id="form-tf-exp-1" placeholder="Giải thích ý b (tùy chọn)..." class="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300" />
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm w-5">c)</span>
+                    <input type="text" id="form-tf-2" placeholder="Nội dung ý c" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                    <select id="form-tf-ans-2" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                      <option value="true">Đúng</option><option value="false">Sai</option>
+                    </select>
+                  </div>
+                  <input type="text" id="form-tf-exp-2" placeholder="Giải thích ý c (tùy chọn)..." class="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300" />
+                </div>
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm w-5">d)</span>
+                    <input type="text" id="form-tf-3" placeholder="Nội dung ý d" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                    <select id="form-tf-ans-3" class="px-2 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                      <option value="true">Đúng</option><option value="false">Sai</option>
+                    </select>
+                  </div>
+                  <input type="text" id="form-tf-exp-3" placeholder="Giải thích ý d (tùy chọn)..." class="w-full pl-7 pr-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300" />
+                </div>
+              </div>
+            </div>
+
+            <!-- General Explanation Field (4MCQ or TF summary) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Giải thích đáp án (dành cho 4MCQ hoặc giải thích tổng hợp cho TF)</label>
+              <textarea id="form-explanation" rows="2" placeholder="Nhập giải thích ngắn gọn, mốc thời gian hoặc bản chất lịch sử..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="resetQuestionForm(); switchManagerTab('list');" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-sm font-semibold transition">Hủy</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-floppy-disk"></i> Lưu câu hỏi
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATASET (76 câu 4MCQ + 3 câu Đúng/Sai mẫu cho Bài 6, 7, 8)
+    // =========================================================================
+    const DEFAULT_QUESTIONS = [
+      // ---------------- BÀI 6: CÁCH MẠNG THÁNG TÁM 1945 (21 CÂU) ----------------
+      { id: 'b6-q1', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Tháng 8/1945, Trung ương Đảng và Tổng bộ Việt Minh đã triệu tập Đại hội Quốc dân ở Tân Trào (Tuyên Quang), tán thành chủ trương Tổng khởi nghĩa trong bối cảnh nào sau đây?',
+        options: [
+          'Trung ương Cục miền Nam ra đời.',
+          'Mặt trận dân tộc giải phóng miền Nam Việt Nam ra đời.',
+          'Chính phủ Trần Trọng Kim hoang mang, dao động.',
+          'Pháp đã rút hết quân khỏi Việt Nam theo Hiệp định Giơnevơ.'
+        ], answer: 2,
+        explanation: 'Tháng 8/1945, Nhật đầu hàng Đồng minh, chính quyền tay sai Trần Trọng Kim hoang mang, dao động cực độ. Các phương án A, B, D đều là sự kiện sau năm 1954.' },
+      { id: 'b6-q2', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Nhiệm vụ nào sau đây được quân dân Việt Nam thực hiện trong cách mạng tháng Tám năm 1945?',
+        options: [
+          'Đánh đuổi quân Đức.',
+          'Đánh đuổi quân phiệt Nhật Bản.',
+          'Đánh đuổi đế quốc Mỹ.',
+          'Tiến hành công nghiệp hoá nông thôn.'
+        ], answer: 1,
+        explanation: 'Từ sau ngày 9/3/1945 (Nhật đảo chính Pháp), kẻ thù chính của nhân dân Việt Nam là phát xít Nhật Bản và tay sai.' },
+      { id: 'b6-q3', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Thời cơ khách quan thuận lợi của Cách mạng tháng Tám năm 1945 là sự kiện nào sau đây?',
+        options: [
+          'Nhật đảo chính lật đổ Pháp trên toàn Đông Dương (9/3/1945).',
+          'Mỹ ném hai quả bom nguyên tử xuống Nhật (6, 9/8/1945).',
+          'Đức đã đầu hàng quân Đồng minh vô điều kiện (9/5/1945).',
+          'Phát xít Nhật đầu hàng Đồng minh vô điều kiện (15/8/1945).'
+        ], answer: 3,
+        explanation: 'Ngày 15/8/1945, Nhật hoàng tuyên bố đầu hàng Đồng minh vô điều kiện, khiến quân Nhật ở Đông Dương rệu rã, tạo thời cơ khách quan thuận lợi nhất để Tổng khởi nghĩa.' },
+      { id: 'b6-q4', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Đảng cách mạng nào sau đây đã lãnh đạo nhân dân ta tiến hành Cách mạng tháng Tám năm 1945 giành được thắng lợi?',
+        options: [
+          'Đảng Cộng sản Đông Dương.',
+          'Đảng Cộng sản Việt Nam.',
+          'Đảng Lao động Việt Nam.',
+          'Đông Dương Cộng sản Đảng.'
+        ], answer: 0,
+        explanation: 'Từ tháng 10/1930 đến tháng 2/1951, Đảng ta mang tên là Đảng Cộng sản Đông Dương.' },
+      { id: 'b6-q5', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Trong Tổng khởi nghĩa tháng Tám 1945, lực lượng vũ trang của cách mạng nước ta có tên gọi là',
+        options: [
+          'Quân đội quốc gia Việt Nam.',
+          'Việt Nam giải phóng quân.',
+          'Việt Nam cứu quốc quân.',
+          'Việt Nam tuyên truyền giải phóng quân.'
+        ], answer: 1,
+        explanation: 'Tháng 5/1945, Cứu quốc quân và Việt Nam tuyên truyền giải phóng quân hợp nhất thành Việt Nam giải phóng quân.' },
+      { id: 'b6-q6', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Những địa phương giành chính quyền muộn nhất trong cách mạng tháng Tám năm 1945 là',
+        options: [
+          'Vĩnh Long, Cần Thơ.',
+          'Đồng Nai Thượng, Hà Tiên.',
+          'Yên Bái, Hà Giang.',
+          'Lào Cai, Lai Châu.'
+        ], answer: 1,
+        explanation: 'Ngày 28/8/1945, Đồng Nai Thượng và Hà Tiên là hai địa phương cuối cùng giành được chính quyền.' },
+      { id: 'b6-q7', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Sự kiện nào đánh dấu chế độ phong kiến ở Việt Nam đã sụp đổ hoàn toàn?',
+        options: [
+          'Giành được chính quyền ở Hà Nội (19/8/1945).',
+          'Vua Bảo Đại đã tuyên bố thoái vị (30/8/1945).',
+          'Khởi nghĩa thắng lợi trong cả nước (28/8/1945).',
+          'Hồ Chí Minh đọc Tuyên ngôn Độc lập (2/9/1945).'
+        ], answer: 1,
+        explanation: 'Chiều 30/8/1945, tại Ngọ Môn (Huế), vua Bảo Đại đọc chiếu thoái vị, trao ấn kiếm cho đại diện Chính phủ lâm thời, chấm dứt hoàn toàn chế độ phong kiến.' },
+      { id: 'b6-q8', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Sự kiện nào sau đây đánh dấu nước Việt Nam Dân chủ Cộng hòa được thành lập?',
+        options: [
+          'Hồ Chí Minh đọc Tuyên ngôn độc lập (2/9/1945).',
+          'Đại hội quốc dân họp ở Tân Trào (8/1945).',
+          'Hội nghị đại biểu toàn quốc của Đảng (8/1945).',
+          'Tổng tuyển cử bầu Quốc hội (1/1946).'
+        ], answer: 0,
+        explanation: 'Ngày 2/9/1945, tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa.' },
+      { id: 'b6-q9', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'NB',
+        question: 'Nội dung nào sau đây là một trong những nguyên nhân khách quan dẫn tới thắng lợi của cuộc Cách mạng tháng Tám năm 1945 ở Việt Nam?',
+        options: [
+          'Thắng lợi của quân Đồng minh chống phát xít.',
+          'Sự lãnh đạo sáng suốt của Đảng.',
+          'Tinh thần đoàn kết của nhân dân.',
+          'Sự giúp đỡ của Liên Xô, Trung Quốc.'
+        ], answer: 0,
+        explanation: 'Nguyên nhân khách quan là chiến thắng của lực lượng Đồng minh (đặc biệt là Liên Xô) đánh bại phát xít Nhật. B và C là nguyên nhân chủ quan.' },
+      { id: 'b6-q10', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Nguyên nhân nào sau đây là nhân tố quyết định dẫn tới thắng lợi của Tổng khởi nghĩa tháng Tám (1945)?',
+        options: [
+          'Sự lãnh đạo sáng suốt của Đảng.',
+          'Tinh thần đoàn kết quốc tế vô sản.',
+          'Nhật đầu hàng quân Đồng minh.',
+          'Thắng lợi của Hồng quân Liên Xô.'
+        ], answer: 0,
+        explanation: 'Trong các nhân tố chủ quan, sự lãnh đạo đúng đắn, sáng suốt và kịp thời của Đảng Cộng sản Đông Dương (đứng đầu là Hồ Chí Minh) là nhân tố quyết định.' },
+      { id: 'b6-q11', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Đại hội Quốc dân họp ở Tân Trào từ ngày 16 đến ngày 17/8/1945, đã thể hiện điều gì?',
+        options: [
+          'Ý chí thống nhất đoàn kết và nguyện vọng của toàn dân.',
+          'Cuộc Tổng khởi nghĩa đã diễn ra và thắng lợi nhanh chóng.',
+          'Chủ trương Tổng khởi nghĩa giành chính quyền của Đảng.',
+          'Quyết tâm phối hợp với phe Đồng minh để chống phát xít.'
+        ], answer: 0,
+        explanation: 'Đại hội Quốc dân gồm đại biểu các giới, đảng phái, dân tộc, tôn giáo... nhất trí tán thành Tổng khởi nghĩa, thể hiện ý chí đoàn kết thống nhất của toàn dân tộc.' },
+      { id: 'b6-q12', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Thời cơ “ngàn năm có một” để nhân dân Việt Nam tổng khởi nghĩa giành chính quyền năm 1945 chỉ xuất hiện trong thời gian nào?',
+        options: [
+          'Từ khi Nhật đầu hàng Đồng minh đến sau khi quân Đồng minh vào Đông Dương.',
+          'Từ khi Nhật đầu hàng Đồng minh đến trước khi quân Đồng minh vào Đông Dương.',
+          'Từ khi Nhật đảo chính Pháp đến sau khi quân Đồng minh vào Đông Dương.',
+          'Sau khi Nhật đảo chính Pháp để độc chiếm Đông Dương.'
+        ], answer: 1,
+        explanation: 'Thời cơ chỉ tồn tại khoảng 20 ngày: từ khi Nhật đầu hàng Đồng minh (15/8/1945) đến trước khi quân Đồng minh vào Đông Dương giải giáp quân Nhật (đầu 9/1945).' },
+      { id: 'b6-q13', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Hành động nào thể hiện sự nhạy bén, kịp thời của Đảng Cộng sản Đông Dương trước những chuyển biến của tình hình thế giới vào đầu tháng 8/1945?',
+        options: [
+          'Thành lập Ủy ban dân tộc giải phóng Việt Nam.',
+          'Triệu tập Hội nghị toàn quốc của Đảng ở Tân Trào.',
+          'Đảng đã gấp rút thành lập 19 ban xung phong Nam tiến.',
+          'Thành lập Ủy ban khởi nghĩa toàn quốc, ra quân lệnh số 1.'
+        ], answer: 3,
+        explanation: 'Ngay khi nghe tin Nhật sắp đầu hàng Đồng minh (đêm 13/8/1945), Ủy ban Khởi nghĩa toàn quốc được thành lập và ra Quân lệnh số 1 phát lệnh Tổng khởi nghĩa.' },
+      { id: 'b6-q14', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Trong Tổng khởi nghĩa tháng Tám năm 1945, thắng lợi ở Hà Nội, Huế, Sài Gòn có ý nghĩa gì?',
+        options: [
+          'Tổng khởi nghĩa giành chính quyền được thắng lợi trong cả nước.',
+          'Ảnh hưởng lớn và quyết định đến các địa phương trong cả nước.',
+          'Đó là các cuộc khởi nghĩa hình mẫu trong Cách mạng tháng Tám.',
+          'Đánh dấu Cách mạng tháng Tám giành được thắng lợi hoàn toàn.'
+        ], answer: 1,
+        explanation: 'Hà Nội, Huế, Sài Gòn là ba trung tâm chính trị, kinh tế lớn nhất; thắng lợi ở đây có tác động cổ vũ mạnh mẽ và quyết định đến toàn quốc.' },
+      { id: 'b6-q15', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Thắng lợi của Cách mạng tháng Tám năm 1945 có ý nghĩa như thế nào đối với dân tộc Việt Nam?',
+        options: [
+          'Mở ra một kỷ nguyên độc lập, tự do, nhân dân lao động làm chủ đất nước.',
+          'Góp phần vào thắng lợi của các lực lượng hòa bình, dân chủ, tiến bộ trong đấu tranh chống phát xít.',
+          'Góp phần làm tan rã hệ thống thuộc địa của chủ nghĩa thực dân.',
+          'Cổ vũ các dân tộc thuộc địa và phụ thuộc đứng lên đấu tranh tự giải phóng.'
+        ], answer: 0,
+        explanation: 'Đáp án A là ý nghĩa đối với dân tộc Việt Nam. Các đáp án B, C, D là ý nghĩa quốc tế của Cách mạng tháng Tám.' },
+      { id: 'b6-q16', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Thắng lợi của nhân dân Việt Nam trong Cách mạng tháng Tám đã có tác động như thế nào đến phong trào cách mạng thế giới?',
+        options: [
+          'Làm thất bại chiến lược toàn cầu của Mỹ.',
+          'Cổ vũ phong trào cách mạng trên thế giới.',
+          'Mở ra bước ngoặt trong lịch sử dân tộc.',
+          'Xây dựng vững chắc thành trì cách mạng.'
+        ], answer: 1,
+        explanation: 'Cách mạng tháng Tám thắng lợi đã cổ vũ mạnh mẽ các dân tộc thuộc địa và phụ thuộc trên thế giới đứng lên đấu tranh giải phóng dân tộc.' },
+      { id: 'b6-q17', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'TH',
+        question: 'Nội dung nào sau đây là bài học kinh nghiệm trong lãnh đạo Tổng khởi nghĩa giành chính quyền năm 1945 của Đảng Cộng sản Đông Dương?',
+        options: [
+          'Phải xây dựng được khối liên minh công - nông, xây dựng đoàn kết quốc tế.',
+          'Tổ chức, lãnh đạo quần chúng đấu tranh công khai và hợp pháp, nửa hợp pháp.',
+          'Phải chú ý xây dựng lực lượng vũ trang hùng mạnh để quyết định chiến trường.',
+          'Khởi nghĩa từng phần, giành chính quyền từng bộ phận, chớp thời cơ khởi nghĩa.'
+        ], answer: 3,
+        explanation: 'Nghệ thuật chỉ đạo nổi bật của Đảng trong năm 1945 là đi từ khởi nghĩa từng phần, giành chính quyền từng bộ phận, chớp đúng thời cơ tiến lên Tổng khởi nghĩa.' },
+      { id: 'b6-q18', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'VD',
+        question: 'Từ năm 1930-1945, sự kiện nào đánh dấu bước phát triển nhảy vọt của cách mạng Việt Nam, mở ra bước ngoặt lớn trong lịch sử dân tộc?',
+        options: [
+          'Nguyễn Ái Quốc về nước trực tiếp lãnh đạo cách mạng (1941).',
+          'Sự thành lập Mặt trận Việt Minh (1941).',
+          'Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập (2/9/1945).',
+          'Thắng lợi Cách mạng tháng Tám 1945.'
+        ], answer: 3,
+        explanation: 'Thắng lợi của Cách mạng tháng Tám năm 1945 đã đập tan ách thống trị thực dân – phong kiến, đưa nước ta bước vào kỷ nguyên độc lập, tự do.' },
+      { id: 'b6-q19', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'VD',
+        question: 'Bài học nào được rút ra từ Cách mạng tháng Tám năm 1945 có ý nghĩa quan trọng trong công cuộc xây dựng và phát triển đất nước hiện nay?',
+        options: [
+          'Bài học về tận dụng, phát huy truyền thống đoàn kết của nhân dân ba nước Đông Dương.',
+          'Bài học về kết hợp xây dựng lực lượng vũ trang với sức mạnh của lực lượng quốc tế.',
+          'Bài học cần dự đoán chính xác và nhanh chóng nắm bắt thời cơ để giành thắng lợi.',
+          'Bài học về sự linh hoạt, quyết đoán trong việc kết hợp các hình thức đấu tranh ngoại giao.'
+        ], answer: 2,
+        explanation: 'Trong bối cảnh hội nhập quốc tế hiện nay, việc dự đoán chính xác và nhanh chóng nắm bắt thời cơ (khoa học công nghệ, kinh tế) có ý nghĩa then chốt.' },
+      { id: 'b6-q20', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'VD',
+        question: 'Vì sao nói thắng lợi của Cách mạng tháng Tám 1945 là một sự kiện trọng đại của lịch sử dân tộc?',
+        options: [
+          'Vì đã góp phần vào thắng lợi của cuộc chiến tranh chống chủ nghĩa phát xít.',
+          'Vì góp phần cổ vũ phong trào đấu tranh giải phóng dân tộc trên thế giới.',
+          'Vì Đảng Cộng sản Đông Dương trở thành Đảng cầm quyền, chuẩn bị những điều kiện cho thắng lợi tiếp theo.',
+          'Vì lật đổ sự thống trị của đế quốc, phát xít và phong kiến giành độc lập.'
+        ], answer: 3,
+        explanation: 'Thắng lợi này đã lật đổ ách thống trị gần 100 năm của thực dân Pháp, phát xít Nhật và hàng nghìn năm chế độ phong kiến, giành lại độc lập cho dân tộc.' },
+      { id: 'b6-q21', type: '4MCQ', lesson: 'Bài 6', code: 'TN1', level: 'VD',
+        question: 'Bài học về sự kết hợp giữa sức mạnh dân tộc với sức mạnh thời đại trong Cách mạng tháng Tám năm 1945 được vận dụng như thế nào trong công cuộc xây dựng và phát triển đất nước hiện nay?',
+        options: [
+          'Ưu tiên sử dụng nguồn lực bên ngoài để phát triển đất nước.',
+          'Phát huy nội lực dân tộc kết hợp với tranh thủ những điều kiện quốc tế thuận lợi.',
+          'Tập trung phát triển kinh tế trong nước, hạn chế hợp tác quốc tế.',
+          'Xây dựng các liên minh quân sự để nâng cao vị thế đất nước.'
+        ], answer: 1,
+        explanation: 'Vận dụng đúng đắn bài học này là luôn lấy nội lực dân tộc làm quyết định, đồng thời mở rộng hợp tác, tranh thủ ngoại lực và điều kiện quốc tế thuận lợi.' },
+
+      // ---------------- BÀI 7: KHÁNG CHIẾN CHỐNG PHÁP 1945-1954 (23 CÂU) ----------------
+      { id: 'b7-q1', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Cuộc kháng chiến chống thực dân Pháp (1946-1954) của nhân dân Việt Nam diễn ra trong bối cảnh quốc tế nào sau đây?',
+        options: [
+          'Hệ thống xã hội chủ nghĩa đang hình thành.',
+          'Cách mạng Cu Ba đã giành được thắng lợi.',
+          'Xu thế hòa hoãn Đông-Tây đã xuất hiện.',
+          'Chiến lược toàn cầu của Mỹ đang thất bại.'
+        ], answer: 0,
+        explanation: 'Sau Chiến tranh thế giới thứ hai, chủ nghĩa xã hội vượt ra khỏi phạm vi một nước (Liên Xô) và đang hình thành thành hệ thống thế giới.' },
+      { id: 'b7-q2', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Cuộc kháng chiến chống thực dân Pháp của nhân dân Việt Nam bùng nổ (1945) trong bối cảnh quốc tế nào sau đây?',
+        options: [
+          'Nhân dân Việt Nam đã trở thành người làm chủ đất nước.',
+          'Lực lượng vũ trang ba thứ quân có sự phát triển vượt bậc.',
+          'Phong trào giải phóng dân tộc ở các nước thuộc địa phát triển.',
+          'Chế độ xã hội mới, tiến bộ ở Việt Nam đang được củng cố.'
+        ], answer: 2,
+        explanation: 'Bối cảnh quốc tế sau năm 1945 là phong trào giải phóng dân tộc phát triển mạnh ở châu Á, châu Phi, Mỹ Latinh. A, B, D là bối cảnh trong nước.' },
+      { id: 'b7-q3', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Trong năm đầu sau Cách mạng tháng Tám năm 1945, nước Việt Nam Dân chủ Cộng hòa đứng trước những khó khăn nào?',
+        options: [
+          'Quân Pháp trở lại Đông Dương theo quy định của Hội nghị Pốtxđam.',
+          'Các đảng phái trong nước đều câu kết với quân Trung Hoa Dân quốc.',
+          'Nạn đói, nạn dốt, khó khăn tài chính, giặc ngoại xâm và nội phản.',
+          'Khối đoàn kết dân tộc bị chia rẽ sâu sắc, lực lượng chính trị suy yếu.'
+        ], answer: 2,
+        explanation: 'Nước ta rơi vào tình thế “ngàn cân treo sợi tóc” với các khó khăn lớn: giặc đói, giặc dốt, khó khăn tài chính, giặc ngoại xâm và nội phản.' },
+      { id: 'b7-q4', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Một trong những thuận lợi của nước Việt Nam Dân chủ Cộng hòa khi mới thành lập đó là',
+        options: [
+          'được Trung Quốc và Liên Xô giúp đỡ.',
+          'được các nước xã hội chủ nghĩa công nhận.',
+          'nhân dân đã giành được quyền làm chủ đất nước.',
+          'Phát xít Nhật đã được giải giáp khỏi nước ta.'
+        ], answer: 2,
+        explanation: 'Thuận lợi cơ bản là nhân dân ta đã giành quyền làm chủ, phấn khởi gắn bó với chế độ mới. (Liên Xô, Trung Quốc đến năm 1950 mới công nhận nước ta).' },
+      { id: 'b7-q5', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Sau cách mạng tháng Tám năm 1945, nước nào sau đây đã quay trở lại quyết tâm xâm lược Việt Nam?',
+        options: ['Anh', 'Pháp', 'Mỹ', 'Nhật'], answer: 1,
+        explanation: 'Đêm 22 rạng ngày 23/9/1945, được quân Anh hỗ trợ, thực dân Pháp đánh úp trụ sở UBND Nam Bộ, mở đầu cuộc xâm lược nước ta lần thứ hai.' },
+      { id: 'b7-q6', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Nguyên nhân trực tiếp dẫn đến cuộc kháng chiến toàn quốc chống thực dân Pháp của nhân dân Việt Nam bùng nổ vào ngày 19 – 12 – 1946 là gì?',
+        options: [
+          'Quân Pháp đánh úp trụ sở Ủy ban nhân dân Nam Bộ.',
+          'Pháp gửi tối hậu thư cho Chính phủ Việt Nam Dân chủ Cộng hòa.',
+          'Chủ tịch Hồ Chí Minh ra “Lời kêu gọi Toàn quốc kháng chiến".',
+          'Quân Pháp mở chiến dịch tấn công quy mô lớn lên Việt Bắc.'
+        ], answer: 1,
+        explanation: 'Ngày 18/12/1946, Pháp gửi tối hậu thư đòi ta giải tán lực lượng tự vệ chiến đấu và giao quyền kiểm soát Hà Nội. Ta không thể nhân nhượng thêm nên phát động kháng chiến.' },
+      { id: 'b7-q7', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Nội dung nào sau đây là đường lối kháng chiến chống thực dân Pháp (1946-1954) của nhân dân Việt Nam?',
+        options: [
+          'Kháng chiến toàn dân, toàn diện, trường kì.',
+          'Kháng chiến dựa vào sức mình và tranh thủ sự ủng hộ từ bên ngoài.',
+          'Phải liên kết với cuộc kháng chiến của Lào và Cam-pu-chia.',
+          'Toàn dân, toàn diện, trường kì và tự lực cánh sinh, tranh thủ sự ủng hộ của quốc tế.'
+        ], answer: 3,
+        explanation: 'Đáp án D thể hiện đầy đủ và chính xác nhất đường lối kháng chiến chống thực dân Pháp của Đảng ta.' },
+      { id: 'b7-q8', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Đại hội đại biểu toàn quốc lần thứ 2 của Đảng (2/1951) quyết định đưa Đảng ra hoạt động công khai với tên gọi mới là',
+        options: [
+          'Đảng Cộng sản Đông Dương.',
+          'Đảng Lao động Việt Nam.',
+          'Đảng Cộng sản Việt Nam.',
+          'Đảng Lao động Đông Dương.'
+        ], answer: 1,
+        explanation: 'Tại Đại hội II (2/1951) ở Tuyên Quang, Đảng quyết định ra hoạt động công khai ở Việt Nam với tên gọi Đảng Lao động Việt Nam.' },
+      { id: 'b7-q9', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Để làm phá sản kế hoạch Rơve của Pháp, tháng 6/1950 Đảng Cộng sản Đông Dương quyết định mở chiến dịch nào sau đây?',
+        options: [
+          'Hồ Chí Minh.',
+          'Việt Bắc thu - đông.',
+          'Biên giới thu - đông.',
+          'Điện Biên Phủ.'
+        ], answer: 2,
+        explanation: 'Tháng 6/1950, Trung ương Đảng quyết định mở chiến dịch Biên giới thu - đông 1950 nhằm tiêu diệt sinh lực địch, khai thông biên giới Việt - Trung và phá sản kế hoạch Rơve.' },
+      { id: 'b7-q10', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Đại hội đại biểu nào của Đảng ta được coi là “Đại hội Kháng chiến thắng lợi”?',
+        options: [
+          'Đại hội đại biểu lần thứ I (1935).',
+          'Đại hội đại biểu lần thứ II (1951).',
+          'Đại hội đại biểu lần thứ III (1960).',
+          'Đại hội đại biểu lần thứ IV (1976).'
+        ], answer: 1,
+        explanation: 'Đại hội đại biểu toàn quốc lần thứ II (2/1951) đánh dấu bước trưởng thành của Đảng, đẩy mạnh kháng chiến chống Pháp đến thắng lợi hoàn toàn.' },
+      { id: 'b7-q11', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Trong thời kỳ 1945-1954, quân đội và nhân dân Việt Nam đã mở chiến dịch nào để tiêu diệt tập đoàn cứ điểm mạnh nhất của thực dân Pháp ở Đông Dương?',
+        options: ['Việt Bắc.', 'Thượng Lào.', 'Điện Biên Phủ.', 'Biên giới.'], answer: 2,
+        explanation: 'Điện Biên Phủ được Pháp - Mỹ xây dựng thành tập đoàn cứ điểm mạnh nhất Đông Dương (“pháo đài bất khả xâm phạm”) và bị ta tiêu diệt ngày 7/5/1954.' },
+      { id: 'b7-q12', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'NB',
+        question: 'Trong chiến dịch Biên giới thu - đông năm 1950, quân đội Việt Nam mở đầu cuộc tấn công vào cứ điểm nào dưới đây?',
+        options: ['Đông Khê.', 'Thất Khê.', 'Đình Lập.', 'Cao Bằng.'], answer: 0,
+        explanation: 'Sáng 16/9/1950, quân ta nổ súng tiến công cụm cứ điểm Đông Khê để cắt đứt đường số 4 và cô lập Cao Bằng.' },
+      { id: 'b7-q13', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'TH',
+        question: 'Nguyên nhân quyết định thắng lợi của cuộc kháng chiến chống thực dân Pháp 1945 - 1954 là gì?',
+        options: [
+          'Nhờ sự lãnh đạo sáng suốt của Đảng, đứng đầu là Chủ tịch Hồ Chí Minh.',
+          'Hệ thống chính quyền dân chủ nhân dân, hậu phương rộng lớn, vững chắc về mọi mặt.',
+          'Tinh thần đoàn kết của liên minh chiến đấu của 3 nước Đông Dương.',
+          'Sự ủng hộ, giúp đỡ của Trung Quốc và bạn bè quốc tế.'
+        ], answer: 0,
+        explanation: 'Sự lãnh đạo sáng suốt của Đảng với đường lối kháng chiến đúng đắn, sáng tạo là nguyên nhân quan trọng nhất, quyết định thắng lợi.' },
+      { id: 'b7-q14', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'TH',
+        question: 'Âm mưu chủ yếu của các thế lực phản động trong và ngoài nước đối với Việt Nam sau cách mạng tháng Tám năm 1945 là',
+        options: [
+          'bảo vệ chính quyền Trần Trọng Kim.',
+          'đưa thực dân Pháp quay trở lại xâm lược.',
+          'mở đường cho Mĩ xâm lược Việt Nam.',
+          'chống phá chính quyền cách mạng Việt Nam.'
+        ], answer: 3,
+        explanation: 'Điểm chung của các thế lực ngoại xâm (Tưởng, Anh, Pháp, Nhật) và nội phản sau tháng 8/1945 đều nhằm chống phá, lật đổ chính quyền cách mạng non trẻ của ta.' },
+      { id: 'b7-q15', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'TH',
+        question: 'Sau thất bại ở Việt Bắc thu – đông năm 1947, Pháp buộc phải chuyển từ “đánh nhanh thắng nhanh" sang',
+        options: [
+          '“đánh chắc tiến chắc".',
+          '“chắc thắng mới đánh”.',
+          '"đánh lâu dài”.',
+          '“vừa đánh vừa đàm phán”.'
+        ], answer: 2,
+        explanation: 'Chiến thắng Việt Bắc thu - đông 1947 làm phá sản hoàn toàn chiến lược “đánh nhanh thắng nhanh”, buộc Pháp phải chuyển sang “đánh lâu dài” với ta.' },
+      { id: 'b7-q16', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'TH',
+        question: 'Nhiệm vụ chủ yếu của quân dân Việt Nam trong cuộc chiến đấu chống thực dân Pháp ở các đô thị phía Bắc vĩ tuyến 16 (từ tháng 12/1946 đến 2/1947) là',
+        options: [
+          'bảo vệ Hà Nội và các đô thị.',
+          'củng cố hậu phương kháng chiến.',
+          'tiêu diệt toàn bộ sinh lực địch.',
+          'giam chân quân Pháp tại các đô thị.'
+        ], answer: 3,
+        explanation: 'Mục tiêu chính là giam chân địch trong thành phố, làm chậm bước tiến của Pháp để Trung ương Đảng và Chính phủ kịp rút lên chiến khu Việt Bắc an toàn.' },
+      { id: 'b7-q17', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'TH',
+        question: 'Mục tiêu phương hướng tiến công chiến lược trong Đông – Xuân 1953-1954 của Bộ Chính trị Trung ương Đảng là buộc Pháp phải',
+        options: [
+          'tập trung lực lượng.',
+          'phân tán lực lượng.',
+          'thất bại trong kế hoạch Rơ ve.',
+          'đánh nhanh rút gọn.'
+        ], answer: 1,
+        explanation: 'Ta tiến công vào những hướng quan trọng về chiến lược mà địch tương đối yếu, buộc địch phải phân tán binh lực ra khắp Đông Dương để đối phó, làm phá sản kế hoạch Nava.' },
+      { id: 'b7-q18', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'TH',
+        question: 'Thực dân Pháp buộc phải chuyển sang đánh lâu dài với ta sau thất bại nào trong cuộc chiến tranh xâm lược Đông Dương (1945 – 1954)?',
+        options: [
+          'Thất bại ở các đô thị phía Bắc vĩ tuyến 16 (cuối 1946 – đầu 1947).',
+          'Thất bại trong chiến dịch Việt Bắc năm 1947.',
+          'Thất bại trong chiến dịch Biên giới năm 1950.',
+          'Thất bại trong chiến dịch Điện Biên Phủ năm 1954.'
+        ], answer: 1,
+        explanation: 'Sau thất bại ở chiến dịch Việt Bắc thu - đông 1947, âm mưu “đánh nhanh thắng nhanh” của Pháp bị phá sản hoàn toàn, buộc chúng chuyển sang đánh lâu dài.' },
+      { id: 'b7-q19', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'TH',
+        question: 'Thắng lợi của cuộc kháng chiến chống thực dân Pháp (1945 - 1954) của nhân dân Việt Nam có tác động như thế nào đến chủ nghĩa thực dân trên thế giới?',
+        options: [
+          'Mở đầu thời kì sụp đổ của chủ nghĩa thực dân kiểu mới trên thế giới.',
+          'Đánh dấu sự sụp đổ hoàn toàn của chủ nghĩa thực dân kiểu cũ trên thế giới.',
+          'Đánh dấu bước chuyển từ thực dân kiểu cũ sang kiểu mới trên thế giới.',
+          'Mở đầu thời kì sụp đổ của chủ nghĩa thực dân kiểu cũ trên thế giới.'
+        ], answer: 3,
+        explanation: 'Chiến thắng Điện Biên Phủ và kháng chiến chống Pháp đã giáng đòn quyết định, mở đầu quá trình sụp đổ của chủ nghĩa thực dân kiểu cũ trên phạm vi toàn thế giới.' },
+      { id: 'b7-q20', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'VD',
+        question: 'So với các cuộc tiến công chiến lược trong Đông - Xuân 1953 – 1954, chiến dịch Điện Biên Phủ (1954) có điểm khác biệt nào sau đây?',
+        options: [
+          'Buộc Pháp phải phân tán lực lượng ra nhiều nơi khác nhau.',
+          'Đánh vào nơi quan trọng về chiến lược mà địch tương đối yếu.',
+          'Tập trung đánh vào cơ quan đầu não của quân Pháp tại Tây Bắc.',
+          'Đánh vào nơi quan trọng và mạnh nhất của quân Pháp.'
+        ], answer: 3,
+        explanation: 'Trong Đông - Xuân 1953–1954 ta đánh nơi địch yếu để phân tán chúng; còn Điện Biên Phủ là trận quyết chiến đánh thẳng vào tập đoàn cứ điểm mạnh nhất của Pháp.' },
+      { id: 'b7-q21', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'VD',
+        question: 'Bài học kinh nghiệm rút ra từ thắng lợi của cuộc kháng chiến chống Pháp (1945 – 1954) được vận dụng trong xây dựng đất nước hiện nay là gì?',
+        options: [
+          'Kết hợp đấu tranh quân sự kết hợp với đấu tranh ngoại giao.',
+          'Đoàn kết toàn dân, phát huy sức mạnh của nhân dân.',
+          'Tận dụng thời cơ, chớp thời cơ cách mạng kịp thời.',
+          'Kiên quyết, khéo léo trong đấu tranh quân sự.'
+        ], answer: 1,
+        explanation: 'Trong thời bình xây dựng đất nước hiện nay, bài học về đại đoàn kết toàn dân tộc và phát huy sức mạnh của nhân dân luôn là nền tảng cốt lõi.' },
+      { id: 'b7-q22', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'VD',
+        question: 'Từ thắng lợi của các chiến dịch Việt Bắc năm 1947, Biên giới năm 1950 và Điện Biên Phủ năm 1954, có thể rút ra nhận xét nào sau đây về nghệ thuật chỉ đạo chiến tranh của Đảng?',
+        options: [
+          'Linh hoạt trong chỉ đạo chiến lược, từng bước tạo thế và lực để giành thắng lợi quyết định.',
+          'Duy trì một phương thức tác chiến thống nhất trong suốt cuộc kháng chiến.',
+          'Luôn tiến hành các chiến dịch tiến công ngay từ đầu cuộc kháng chiến.',
+          'Lấy sự giúp đỡ của quốc tế làm cơ sở quyết định mọi thắng lợi quân sự.'
+        ], answer: 0,
+        explanation: 'Đảng ta chỉ đạo linh hoạt từ phản công (Việt Bắc 1947) sang tiến công giành thế chủ động (Biên giới 1950) đến quyết chiến chiến lược (Điện Biên Phủ 1954).' },
+      { id: 'b7-q23', type: '4MCQ', lesson: 'Bài 7', code: 'TN1', level: 'VD',
+        question: 'Tinh thần “Quyết tử để Tổ quốc quyết sinh” trong cuộc kháng chiến chống thực dân Pháp được thế hệ trẻ Việt Nam phát huy phù hợp nhất trong giai đoạn hiện nay thông qua hoạt động nào?',
+        options: [
+          'Ưu tiên phát triển quân sự hơn các lĩnh vực kinh tế, văn hóa và xã hội.',
+          'Giải quyết các tranh chấp quốc tế chủ yếu bằng biện pháp quân sự.',
+          'Nâng cao ý thức trách nhiệm, sẵn sàng thực hiện nghĩa vụ bảo vệ Tổ quốc.',
+          'Hạn chế giao lưu quốc tế để giữ gìn bản sắc và độc lập dân tộc.'
+        ], answer: 2,
+        explanation: 'Trong giai đoạn hiện nay, thế hệ trẻ phát huy tinh thần yêu nước bằng ý thức trách nhiệm học tập, lao động và sẵn sàng thực hiện nghĩa vụ bảo vệ Tổ quốc.' },
+
+      // ---------------- BÀI 8: KHÁNG CHIẾN CHỐNG MỸ 1954-1975 (32 CÂU) ----------------
+      { id: 'b8-q1', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Từ 1954 đến 1956, miền Bắc thực hiện cải cách ruộng đất với mục tiêu nào sau đây?',
+        options: ['Người cày có ruộng.', 'Đánh đuổi đế quốc.', 'Công bằng và dân chủ.', 'Thống nhất đất nước.'], answer: 0,
+        explanation: 'Từ 1954–1956, miền Bắc hoàn thành cải cách ruộng đất, xóa bỏ giai cấp địa chủ phong kiến, thực hiện khẩu hiệu “Người cày có ruộng”.' },
+      { id: 'b8-q2', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Trong giai đoạn từ 1954-1958, mục tiêu đấu tranh chủ yếu của nhân dân miền Nam là',
+        options: [
+          'đòi Mỹ - Diệm thi hành Hiệp định Giơ-ne-vơ.',
+          'xây dựng và phát triển các lực lượng vũ trang.',
+          'chuẩn bị tổ chức các cuộc phản công quân sự.',
+          'xây dựng các căn cứ địa ở nông thôn, rừng núi.'
+        ], answer: 0,
+        explanation: 'Giai đoạn 1954–1958, nhân dân miền Nam chủ yếu đấu tranh chính trị hòa bình đòi Mỹ - Diệm thi hành Hiệp định Giơ-ne-vơ, hiệp thương tổng tuyển cử.' },
+      { id: 'b8-q3', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Nghị quyết 15 của Đảng Lao động Việt Nam (1959) đã quyết định',
+        options: [
+          'tiến hành chiến tranh du kích, xây dựng các căn cứ địa.',
+          'phát lệnh tổng khởi nghĩa tiến công trên toàn miền Nam.',
+          'để nhân dân miền Nam sử dụng bạo lực cách mạng.',
+          'phái lực lượng ra miền Bắc chở vũ khí vào Nam đánh Mỹ.'
+        ], answer: 2,
+        explanation: 'Tháng 1/1959, Nghị quyết 15 khẳng định cách mạng miền Nam phải sử dụng bạo lực cách mạng để đánh đổ chính quyền Mỹ - Diệm.' },
+      { id: 'b8-q4', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Đại hội đại biểu toàn quốc lần thứ III của Đảng Lao động Việt Nam (9/1960) đã xác định nhiệm vụ của cách mạng miền Bắc là gì?',
+        options: [
+          'Tiến hành công cuộc xây dựng chủ nghĩa xã hội.',
+          'Cải tạo xã hội chủ nghĩa.',
+          'Trực tiếp chống Mỹ và chính quyền tay sai.',
+          'Chống chiến tranh phá hoại miền Bắc.'
+        ], answer: 0,
+        explanation: 'Đại hội III xác định miền Bắc tiến hành cách mạng xã hội chủ nghĩa, đóng vai trò quyết định nhất đối với sự phát triển của cách mạng cả nước.' },
+      { id: 'b8-q5', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Đại hội đại biểu toàn quốc lần thứ III của Đảng Lao động Việt Nam (9/1960) đã xác định nhiệm vụ của cách mạng miền Nam là gì?',
+        options: [
+          'Vừa kháng chiến vừa kiến quốc, xây dựng căn cứ địa.',
+          'Đấu tranh đòi Mỹ - Diệm thi hành Hiệp định Giơ-ne-vơ.',
+          'Tiếp tục cuộc cách mạng dân tộc dân chủ nhân dân.',
+          'Khôi phục kinh tế, hàn gắn vết thương của chiến tranh.'
+        ], answer: 2,
+        explanation: 'Đại hội III xác định miền Nam tiếp tục cuộc cách mạng dân tộc dân chủ nhân dân, đóng vai trò quyết định trực tiếp đối với sự nghiệp giải phóng miền Nam.' },
+      { id: 'b8-q6', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Từ năm 1961 - 1965, Mỹ thực hiện chiến lược chiến tranh nào ở miền Nam Việt Nam?',
+        options: ['Chiến tranh đặc biệt.', 'Chiến tranh cục bộ.', 'Chiến tranh đơn phương.', 'Việt Nam hóa chiến tranh.'], answer: 0,
+        explanation: 'Trình tự 4 chiến lược chiến tranh của Mỹ: Chiến tranh đơn phương (1954–1960) → Chiến tranh đặc biệt (1961–1965) → Chiến tranh cục bộ (1965–1968) → Việt Nam hóa chiến tranh (1969–1973).' },
+      { id: 'b8-q7', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Một trong những thắng lợi của quân dân miền Nam trong cuộc chiến đấu chống chiến lược “Chiến tranh đặc biệt” của Mỹ (1961 - 1965) là',
+        options: ['Núi Thành.', 'Đồng Xoài.', 'Vạn Tường.', 'Đồng khởi.'], answer: 1,
+        explanation: 'Các chiến thắng lớn chống “Chiến tranh đặc biệt” (1961–1965) gồm Ấp Bắc (1963), Bình Giã (1964), An Lão, Ba Gia, Đồng Xoài (1965). Núi Thành, Vạn Tường là chống “Chiến tranh cục bộ”.' },
+      { id: 'b8-q8', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Chiến thuật nào sau đây được Mỹ sử dụng trong chiến lược “Chiến tranh cục bộ” ở miền Nam Việt Nam (1965 - 1968)?',
+        options: ['Tìm diệt và bình định.', 'Đánh chắc tiến chắc.', 'Chiến tranh tổng lực.', 'Bình định lấn chiếm.'], answer: 0,
+        explanation: 'Trong “Chiến tranh cục bộ”, Mỹ ồ ạt đưa quân vào miền Nam và thực hiện các cuộc hành quân “tìm diệt” và “bình định”.' },
+      { id: 'b8-q9', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Hoạt động đấu tranh tiêu biểu nhất trong phong trào Đồng khởi (1959 - 1960) là ở địa phương nào?',
+        options: ['Quảng Ngãi.', 'Bình Định.', 'Bến Tre.', 'Ninh Thuận.'], answer: 2,
+        explanation: 'Ngày 17/1/1960, phong trào Đồng khởi bùng nổ dữ dội và tiêu biểu nhất ở huyện Mỏ Cày (Bến Tre), sau đó lan nhanh ra toàn miền Nam.' },
+      { id: 'b8-q10', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Sau thất bại của chiến lược “Chiến tranh cục bộ” (1965 - 1968), Mỹ đã làm gì để tiếp tục thực hiện âm mưu biến miền Nam thành căn cứ quân sự, thuộc địa kiểu mới?',
+        options: [
+          'Gây cuộc chiến tranh phá hoại miền Bắc lần ba.',
+          'Tuyên bố “Mỹ hóa trở lại” chiến tranh xâm lược.',
+          'Thực hiện chiến lược “Việt Nam hóa chiến tranh".',
+          'Thực hiện chiến lược chiến tranh đặc biệt mới.'
+        ], answer: 2,
+        explanation: 'Sau thất bại của “Chiến tranh cục bộ”, từ năm 1969 Tổng thống Mỹ Ních-xơn chuyển sang thực hiện chiến lược “Việt Nam hóa chiến tranh”.' },
+      { id: 'b8-q11', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Một trong những âm mưu của Mỹ khi sử dụng B52 đánh phá Hà Nội và các thành phố lớn ở Việt Nam từ 18/12 - 29/12/1972 là',
+        options: [
+          'buộc ta ký Hiệp định Paris theo hướng có lợi cho Mỹ.',
+          'đem được tất cả các phi công bị bắt trở về nước Mỹ.',
+          'chi viện và cứu nguy cho mặt trận Tây Nguyên.',
+          'khống chế, hủy diệt đường Hồ Chí Minh trên biển.'
+        ], answer: 0,
+        explanation: 'Cuộc tập kích đường không 12 ngày đêm cuối năm 1972 nhằm giành thắng lợi quân sự quyết định, ép ta ký Hiệp định Pari theo điều khoản có lợi cho Mỹ.' },
+      { id: 'b8-q12', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Thủ đoạn mới được Mỹ sử dụng trong chiến lược “Việt Nam hóa chiến tranh” (1969-1973) là',
+        options: [
+          'trực thăng vận và thiết xa vận.',
+          'tiến hành thỏa hiệp với Liên Xô, Trung Quốc.',
+          'xây dựng nhiều “ấp chiến lược”.',
+          'đã đưa quân Mỹ vào chiến đấu.'
+        ], answer: 1,
+        explanation: 'Trong “Việt Nam hóa chiến tranh”, Mỹ đẩy mạnh ngoại giao thỏa hiệp với Liên Xô, Trung Quốc nhằm hạn chế sự giúp đỡ của các nước này đối với cách mạng Việt Nam.' },
+      { id: 'b8-q13', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Một trong những âm mưu của Mỹ khi tiến hành chiến tranh phá hoại miền Bắc lần thứ nhất từ 1965-1968 là',
+        options: [
+          'buộc quân dân miền Bắc đầu hàng không điều kiện.',
+          'khống chế, hủy diệt đường Hồ Chí Minh trên biển.',
+          'phá hoại tiềm lực kinh tế, quốc phòng của miền Bắc.',
+          'buộc Việt Nam ký hiệp định theo hướng có lợi cho Mỹ.'
+        ], answer: 2,
+        explanation: 'Mỹ phá hoại miền Bắc lần thứ nhất nhằm phá hoại tiềm lực kinh tế - quốc phòng, ngăn chặn chi viện cho miền Nam và làm lung lay ý chí chống Mỹ.' },
+      { id: 'b8-q14', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Một trong những âm mưu của Mỹ khi tiến hành chiến tranh phá hoại miền Bắc lần thứ hai (1972) là',
+        options: [
+          'buộc quân dân Việt Nam đầu hàng không điều kiện.',
+          'khống chế và hủy diệt đường Hồ Chí Minh trên bộ.',
+          'cứu nguy cho chiến lược “Việt Nam hóa chiến tranh".',
+          'buộc Việt Nam ký hiệp định theo hướng có lợi cho Mỹ.'
+        ], answer: 3,
+        explanation: 'Mục tiêu nổi bật của Mỹ khi mở rộng đánh phá miền Bắc năm 1972 (đặc biệt bằng B52) là tạo thế mạnh trên bàn đàm phán, buộc ta ký Hiệp định có lợi cho Mỹ.' },
+      { id: 'b8-q15', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Thắng lợi của chiến dịch nào sau đây ghi nhận cuộc kháng chiến chống Mỹ, cứu nước của nhân dân Việt Nam đã kết thúc thắng lợi?',
+        options: ['Chiến dịch Huế – Đà Nẵng.', 'Chiến dịch Hồ Chí Minh.', 'Chiến dịch Đường 14 – Phước Long.', 'Chiến dịch Tây Nguyên.'], answer: 1,
+        explanation: 'Ngày 30/4/1975, Chiến dịch Hồ Chí Minh toàn thắng, giải phóng hoàn toàn miền Nam, kết thúc thắng lợi cuộc kháng chiến chống Mỹ, cứu nước.' },
+      { id: 'b8-q16', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'NB',
+        question: 'Âm mưu cơ bản của Mỹ trong chiến lược “Chiến tranh đặc biệt” là',
+        options: [
+          'dùng người Việt đánh người Việt.',
+          'dùng chiến tranh nuôi chiến tranh.',
+          'giành lại quyền chủ động đã bị mất.',
+          'ngăn chặn sự chi viện của miền Bắc.'
+        ], answer: 0,
+        explanation: 'Chiến lược “Chiến tranh đặc biệt” được tiến hành bằng quân đội Sài Gòn dưới sự chỉ huy của cố vấn Mỹ, theo âm mưu “dùng người Việt đánh người Việt”.' },
+      { id: 'b8-q17', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Nghị quyết 15 của Đảng Lao động Việt Nam (1959) ra đời trong hoàn cảnh nào?',
+        options: [
+          'Liên Xô, Trung Quốc ủng hộ mạnh mẽ.',
+          'Thời cơ để tiến công cách mạng đã đến.',
+          'Lực lượng vũ trang ba thứ quân phát triển.',
+          'Cách mạng miền Nam bị tổn thất nặng nề.'
+        ], answer: 3,
+        explanation: 'Chính sách “tố cộng, diệt cộng” và Luật 10/59 của Mỹ - Diệm khiến cách mạng miền Nam bị tổn thất nặng nề, đòi hỏi Đảng phải có đường lối đấu tranh mới.' },
+      { id: 'b8-q18', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Nội dung nào sau đây không phải là ý nghĩa của phong trào “Đồng khởi” (1959-1960) ở miền Nam Việt Nam?',
+        options: [
+          'Làm lung lay tận gốc chính quyền Ngô Đình Diệm.',
+          'Đánh bại “Chiến tranh cục bộ” của đế quốc Mỹ.',
+          'Đánh dấu bước phát triển mới của cách mạng miền Nam.',
+          'Cách mạng miền Nam chuyển sang thế phản công.'
+        ], answer: 1,
+        explanation: 'Phong trào Đồng khởi đánh bại chiến lược “Chiến tranh đơn phương” của Mỹ (1954–1960), chưa phải “Chiến tranh cục bộ” (1965–1968).' },
+      { id: 'b8-q19', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Chiến dịch Tây Nguyên kết thúc thắng lợi (3/1975) đã chuyển cuộc kháng chiến chống Mỹ, cứu nước của nhân dân Việt Nam sang giai đoạn',
+        options: [
+          'tổng tiến công chiến lược trên toàn miền Nam.',
+          'tổng công kích ở các tỉnh ven biển miền Trung.',
+          'bước ngoặt – tổng khởi nghĩa trên toàn miền Nam.',
+          'thống nhất các lực lượng vũ trang để tổng tiến công.'
+        ], answer: 0,
+        explanation: 'Chiến dịch Tây Nguyên (3/1975) thắng lợi đã chuyển cuộc kháng chiến chống Mỹ từ tiến công chiến lược sang tổng tiến công chiến lược trên toàn miền Nam.' },
+      { id: 'b8-q20', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Một trong những thắng lợi của quân dân miền Nam đã góp phần đánh bại chiến thuật “trực thăng vận, thiết xa vận” của Mỹ và tay sai?',
+        options: ['Bình Giã.', 'Đông Khê.', 'Cao Bằng.', 'Phước Long.'], answer: 0,
+        explanation: 'Chiến thắng Bình Giã (12/1964) đã làm phá sản cơ bản chiến thuật “trực thăng vận” và “thiết xa vận” của Mỹ trong “Chiến tranh đặc biệt”.' },
+      { id: 'b8-q21', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Thắng lợi nào sau đây chứng tỏ khả năng đánh bại “Chiến tranh cục bộ” (1965-1968) của quân và dân miền Nam?',
+        options: ['Đồng Xoài.', 'Vạn Tường.', 'Trung Lào.', 'Bình Giã.'], answer: 1,
+        explanation: 'Chiến thắng Vạn Tường (8/1965) tại Quảng Ngãi được coi là “Ấp Bắc” đối với quân Mỹ, chứng tỏ ta có khả năng đánh thắng “Chiến tranh cục bộ”.' },
+      { id: 'b8-q22', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Ngày 6/6/1969, Chính phủ cách mạng lâm thời Cộng hòa miền Nam Việt Nam ra đời có ý nghĩa gì?',
+        options: [
+          'Cuộc kháng chiến của Việt Nam được nhân dân tiến bộ thế giới ủng hộ.',
+          'Mỹ đã bị thất bại trên phương diện đấu tranh ngoại giao.',
+          'Tạo thế cân bằng về so sánh lực lượng giữa cách mạng và phản cách mạng.',
+          'Đây là Chính phủ hợp pháp, đại diện cho nhân dân miền Nam.'
+        ], answer: 3,
+        explanation: 'Sự ra đời của Chính phủ cách mạng lâm thời Cộng hòa miền Nam Việt Nam khẳng định đây là chính phủ hợp pháp, đại diện chân chính cho nhân dân miền Nam.' },
+      { id: 'b8-q23', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Trong 12 ngày đêm cuối năm 1972, Mỹ mở cuộc tập kích đường không bằng máy bay B52 vào Hà Nội, Hải Phòng nhằm mục đích gì?',
+        options: [
+          'Giành thắng lợi quân sự quyết định, buộc ta phải kí Hiệp định có lợi cho Mỹ.',
+          'Ngăn chặn sự chi viện của miền Bắc đối với miền Nam.',
+          'Cứu nguy cho chiến lược “Chiến tranh cục bộ” và tạo thế mạnh ở bàn đàm phán Pari.',
+          'Cứu nguy cho chiến lược “Chiến tranh đặc biệt”, đưa miền Bắc quay về thời kì đồ đá.'
+        ], answer: 0,
+        explanation: 'Cuối năm 1972, Mỹ dùng B52 đánh phá ác liệt Hà Nội, Hải Phòng nhằm giành thắng lợi quân sự quyết định, ép ta ký Hiệp định Pari có lợi cho Mỹ.' },
+      { id: 'b8-q24', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Trong cuộc kháng chiến chống Mỹ cứu nước (1954 - 1975), thắng lợi đánh dấu nhân dân Việt Nam căn bản hoàn thành nhiệm vụ “đánh cho Mỹ cút” là',
+        options: [
+          'cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968.',
+          'cuộc Tiến công chiến lược 1972.',
+          'kí kết Hiệp định Pari, lập lại hòa bình ở Việt Nam.',
+          'trận “Điện Biên Phủ trên không” năm 1972.'
+        ], answer: 2,
+        explanation: 'Hiệp định Pari (27/1/1973) buộc Mỹ phải rút hết quân về nước, đánh dấu ta căn bản hoàn thành nhiệm vụ “đánh cho Mỹ cút”.' },
+      { id: 'b8-q25', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Sau thất bại trong cuộc Tiến công chiến lược năm 1972 của quân dân miền Nam, Mỹ tuyên bố “Mỹ hóa” trở lại chiến tranh thể hiện điều gì?',
+        options: [
+          'Chống phá kế hoạch lập Liên bang Đông Dương.',
+          'Đã thể hiện quyết tâm đánh bại quân giải phóng.',
+          'Sử dụng quân đội Sài Gòn như lực lượng chính xâm lược Lào và Campuchia.',
+          'Thừa nhận sự thất bại của chiến lược Việt Nam hóa chiến tranh.'
+        ], answer: 3,
+        explanation: 'Việc Mỹ phải “Mỹ hóa” trở lại (tái sử dụng không quân, hải quân Mỹ đánh phá ác liệt) chính là lời thừa nhận sự thất bại của chiến lược “Việt Nam hóa chiến tranh”.' },
+      { id: 'b8-q26', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Thắng lợi nào của quân và dân Việt Nam đã buộc Mỹ phải đàm phán với ta tại Hội nghị Pa-ris?',
+        options: ['Mậu Thân.', 'Vạn Tường.', 'Núi Thành.', 'Phước Long.'], answer: 0,
+        explanation: 'Cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân 1968 đã làm phá sản “Chiến tranh cục bộ”, buộc Mỹ phải chấp nhận đàm phán với ta tại Pari.' },
+      { id: 'b8-q27', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Thắng lợi nào sau đây của quân và dân miền Nam là cơ sở để Bộ Chính trị đề ra chủ trương giải phóng miền Nam?',
+        options: ['Mậu Thân.', 'Vạn Tường.', 'Núi Thành.', 'Phước Long.'], answer: 3,
+        explanation: 'Chiến thắng Đường 14 – Phước Long (1/1975) là trận “trinh sát chiến lược”, khẳng định Mỹ không có khả năng quay lại, giúp Bộ Chính trị hạ quyết tâm giải phóng miền Nam.' },
+      { id: 'b8-q28', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'TH',
+        question: 'Thắng lợi nào sau đây của quân và dân miền Nam đã mở ra phong trào “Tìm Mỹ mà đánh, lùng Ngụy mà diệt” trên khắp miền Nam?',
+        options: ['Đồng Xoài.', 'Vạn Tường.', 'Trung Lào.', 'Bình Giã.'], answer: 1,
+        explanation: 'Sau chiến thắng Vạn Tường (8/1965), một cao trào “Tìm Mỹ mà đánh, lùng Ngụy mà diệt” đã dâng lên mạnh mẽ khắp miền Nam.' },
+      { id: 'b8-q29', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'VD',
+        question: 'Một trong những điểm tương đồng của chiến thắng Điện Biên Phủ (1954) và “Điện Biên Phủ trên không” (1972) tác động đến mặt trận ngoại giao là gì?',
+        options: [
+          'Góp phần quyết định thắng lợi trên bàn đàm phán.',
+          'Buộc kẻ thù phải thừa nhận xâm lược và rút quân.',
+          'Giành ưu thế ngoại giao cho phe xã hội chủ nghĩa.',
+          'Buộc Mỹ rút hết quân xâm lược và tay sai về nước.'
+        ], answer: 0,
+        explanation: 'Điện Biên Phủ (1954) trực tiếp đưa tới việc ký Hiệp định Giơ-ne-vơ; “Điện Biên Phủ trên không” (1972) trực tiếp buộc Mỹ ký Hiệp định Pari.' },
+      { id: 'b8-q30', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'VD',
+        question: 'Nội dung nào sau đây phản ánh đúng điểm tương đồng giữa chiến dịch Điện Biên Phủ (1954) và chiến dịch Hồ Chí Minh (1975) ở Việt Nam?',
+        options: [
+          'Là trận quyết chiến chiến lược kết thúc thắng lợi hoàn toàn cuộc kháng chiến.',
+          'Thực hiện phương châm lấy yếu đánh mạnh, lấy ít địch nhiều.',
+          'Là trận quyết chiến chiến lược huy động cao nhất sức mạnh của dân tộc.',
+          'Tấn công trực diện vào cơ quan đầu não của đối phương.'
+        ], answer: 2,
+        explanation: 'Cả hai chiến dịch đều là những trận quyết chiến chiến lược lớn nhất, huy động tối đa sức mạnh của toàn dân tộc cho thắng lợi cuối cùng.' },
+      { id: 'b8-q31', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'VD',
+        question: 'Một trong những điểm giống nhau của ta trong chiến dịch Điện Biên Phủ (1954) và chiến dịch Hồ Chí Minh (1975) là gì?',
+        options: ['Huy động tối đa lực lượng.', 'Phương châm chiến dịch.', 'Phương thức tác chiến.', 'Sự phối hợp của không quân.'], answer: 0,
+        explanation: 'Ở cả hai chiến dịch quyết chiến chiến lược này, ta đều huy động tối đa lực lượng quân sự, hậu cần và sức người sức của để bảo đảm chắc thắng.' },
+      { id: 'b8-q32', type: '4MCQ', lesson: 'Bài 8', code: 'TN1', level: 'VD',
+        question: 'Bài học kinh nghiệm nào sau đây được rút ra trong cuộc kháng chiến chống Mỹ cứu nước (1954-1975) vẫn còn nguyên giá trị đối với hôm nay?',
+        options: [
+          'Thực hiện thế trận chiến tranh nhân dân.',
+          'Xây dựng liên minh quân sự với Ấn Độ.',
+          'Gia nhập vào các khối liên minh quân sự.',
+          'Liên kết chặt chẽ với các nước Đông Âu.'
+        ], answer: 0,
+        explanation: 'Xây dựng và củng cố nền quốc phòng toàn dân, thế trận chiến tranh nhân dân là bài học xuyên suốt, còn nguyên giá trị trong sự nghiệp bảo vệ Tổ quốc hiện nay.' },
+
+      // ---------------- PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI (MẪU BÀI 6, 7, 8) ----------------
+      { id: 'tf-b6-1', type: 'TF', lesson: 'Bài 6', code: 'TN2', level: 'TH',
+        question: 'Đọc đoạn thông tin về Cách mạng tháng Tám năm 1945 và xác định Đúng/Sai cho từng nhận định sau:',
+        items: [
+          { text: 'Ngày 15/8/1945, phát xít Nhật tuyên bố đầu hàng quân Đồng minh vô điều kiện, tạo thời cơ khách quan thuận lợi cho Tổng khởi nghĩa.', answer: true,
+            explanation: 'Chính xác. Nhật đầu hàng làm chính quyền Nhật và tay sai ở Đông Dương rệu rã, tạo thời cơ “ngàn năm có một”.' },
+          { text: 'Thắng lợi ở Hà Nội, Huế, Sài Gòn có ý nghĩa quyết định, cổ vũ và thúc đẩy các địa phương trong cả nước nổi dậy giành chính quyền.', answer: true,
+            explanation: 'Chính xác. Đây là ba trung tâm chính trị - kinh tế lớn nhất, tạo hiệu ứng lan tỏa quyết định đến cả nước.' },
+          { text: 'Vua Bảo Đại tuyên bố thoái vị ngày 2/9/1945 tại Quảng trường Ba Đình, đánh dấu chế độ phong kiến sụp đổ.', answer: false,
+            explanation: 'Sai. Vua Bảo Đại thoái vị ngày 30/8/1945 tại Ngọ Môn (Huế); còn ngày 2/9/1945 là lễ Tuyên ngôn Độc lập tại Ba Đình.' },
+          { text: 'Trong Tổng khởi nghĩa tháng Tám, nhân dân ta giành chính quyền từ tay phát xít Nhật và tay sai trước khi quân Đồng minh vào Đông Dương.', answer: true,
+            explanation: 'Chính xác. Ta tận dụng khoảng trống quyền lực trước khi quân Đồng minh kéo vào giải giáp quân Nhật.' }
+        ],
+        explanation: 'Tổng hợp Bài 6: Nắm vững các mốc thời gian 15/8/1945 (Nhật đầu hàng), 19-23-25/8 (Hà Nội, Huế, Sài Gòn), 30/8 (Bảo Đại thoái vị tại Huế) và 2/9/1945 (Tuyên ngôn Độc lập).'
+      },
+      { id: 'tf-b7-1', type: 'TF', lesson: 'Bài 7', code: 'TN2', level: 'TH',
+        question: 'Cho các nhận định về cuộc kháng chiến chống thực dân Pháp (1945–1954) của nhân dân Việt Nam:',
+        items: [
+          { text: 'Đường lối kháng chiến chống Pháp của Đảng là toàn dân, toàn diện, trường kì, tự lực cánh sinh và tranh thủ sự ủng hộ quốc tế.', answer: true,
+            explanation: 'Chính xác. Đây là đường lối kháng chiến đúng đắn, sáng tạo do Đảng và Chủ tịch Hồ Chí Minh đề ra.' },
+          { text: 'Sau thất bại ở chiến dịch Biên giới thu – đông năm 1950, Pháp mới buộc phải chuyển từ “đánh nhanh thắng nhanh” sang “đánh lâu dài”.', answer: false,
+            explanation: 'Sai. Pháp buộc phải chuyển sang “đánh lâu dài” ngay sau thất bại ở chiến dịch Việt Bắc thu – đông năm 1947.' },
+          { text: 'Đại hội đại biểu toàn quốc lần thứ II của Đảng (2/1951) quyết định đưa Đảng ra hoạt động công khai với tên gọi Đảng Lao động Việt Nam.', answer: true,
+            explanation: 'Chính xác. Đại hội II họp tại Chiêm Hóa (Tuyên Quang) được mệnh danh là “Đại hội kháng chiến thắng lợi”.' },
+          { text: 'Chiến dịch Điện Biên Phủ (1954) là trận quyết chiến chiến lược đánh vào tập đoàn cứ điểm mạnh nhất của Pháp ở Đông Dương.', answer: true,
+            explanation: 'Chính xác. Chiến thắng ngày 7/5/1954 đập tan kế hoạch Nava và buộc Pháp ký Hiệp định Giơ-ne-vơ.' }
+        ],
+        explanation: 'Tổng hợp Bài 7: Phân biệt rõ bước ngoặt Việt Bắc 1947 (phá sản “đánh nhanh thắng nhanh”) và Biên giới 1950 (ta giành quyền chủ động chiến lược).'
+      },
+      { id: 'tf-b8-1', type: 'TF', lesson: 'Bài 8', code: 'TN2', level: 'VD',
+        question: 'Xét các nhận định sau về cuộc kháng chiến chống Mỹ, cứu nước (1954–1975):',
+        items: [
+          { text: 'Nghị quyết 15 (1959) cho phép nhân dân miền Nam sử dụng bạo lực cách mạng, dẫn tới sự bùng nổ của phong trào Đồng khởi.', answer: true,
+            explanation: 'Chính xác. Nghị quyết 15 thổi bùng ngọn lửa Đồng khởi (1959–1960), tiêu biểu là ở Bến Tre.' },
+          { text: 'Chiến thắng Vạn Tường (8/1965) chứng tỏ quân dân miền Nam có khả năng đánh bại chiến lược “Chiến tranh đặc biệt” của Mỹ.', answer: false,
+            explanation: 'Sai. Vạn Tường (8/1965) chứng tỏ ta có khả năng đánh bại chiến lược “Chiến tranh cục bộ” của Mỹ (không phải “Chiến tranh đặc biệt”).' },
+          { text: 'Việc ký kết Hiệp định Pari (1/1973) đánh dấu nhân dân Việt Nam căn bản hoàn thành nhiệm vụ “đánh cho Mỹ cút”.', answer: true,
+            explanation: 'Chính xác. Theo Hiệp định Pari (27/1/1973), Mỹ phải chấm dứt chiến tranh và rút hết quân về nước.' },
+          { text: 'Chiến dịch Hồ Chí Minh (4/1975) kết thúc thắng lợi đã hoàn thành sự nghiệp thống nhất đất nước về mặt lãnh thổ.', answer: true,
+            explanation: 'Chính xác. Ngày 30/4/1975 non sông thu về một mối; đến năm 1976 ta hoàn thành thống nhất về mặt nhà nước.' }
+        ],
+        explanation: 'Tổng hợp Bài 8: Chú ý gắn đúng từng chiến thắng tiêu biểu (Đồng khởi, Bình Giã, Vạn Tường, Mậu Thân, Phước Long) với từng chiến lược chiến tranh của Mỹ.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'lichsu_1945_1975_questions_v1';
+    let allQuestions = [];
+    let displayQuestions = []; // Current filtered/shuffled view
+
+    let state = {
+      mode: 'practice',       // 'practice' | 'exam'
+      lessonFilter: 'ALL',    // 'ALL' | 'Bài 6' | 'Bài 7' | 'Bài 8'
+      typeFilter: 'ALL',      // 'ALL' | '4MCQ' | 'TF'
+      searchQuery: '',
+      hideTags: false,
+      hideExplanations: false,
+      darkMode: false,
+
+      // Answers storage: keyed by question.id
+      // For 4MCQ: number (index in ORIGINAL options array)
+      // For TF: { [origIndex]: boolean }
+      userAnswers: {},
+      // For TF in Practice mode: track whether user clicked "Chấm điểm câu này"
+      tfGraded: {},
+
+      // Shuffle mappings
+      mcqOptionOrder: {},     // { [qId]: [origIdx0, origIdx1, origIdx2, origIdx3] }
+      tfItemOrder: {},        // { [qId]: [origIdx0, origIdx1, origIdx2, origIdx3] }
+      isShuffled: false,
+
+      // Exam state
+      examStarted: false,
+      examSubmitted: false,
+      examTimeLeft: 30 * 60,
+      examInterval: null
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & STORAGE
+    // =========================================================================
+    function loadQuestions() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          allQuestions = JSON.parse(saved);
+        } else {
+          allQuestions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+          saveQuestionsToStorage();
+        }
+      } catch (e) {
+        allQuestions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      }
+    }
+
+    function saveQuestionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allQuestions));
+      } catch (e) {
+        showToast('Không thể lưu vào localStorage (dung lượng đầy hoặc bị chặn).', 'error');
+      }
+    }
+
+    function initApp() {
+      loadQuestions();
+      // Restore dark mode preference
+      if (localStorage.getItem('lichsu_dark') === 'true') {
+        state.darkMode = true;
+        document.documentElement.classList.add('dark');
+        document.getElementById('dark-icon').className = 'fa-solid fa-sun text-amber-400';
+      }
+      applyFiltersAndRender();
+      updateModeUI();
+      if (window.innerWidth < 1024) {
+        document.getElementById('palette-body').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. UI HELPERS (TOAST & CONFIRM)
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const icons = {
+        info: 'fa-circle-info',
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation',
+        error: 'fa-circle-xmark'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium animate-fadeIn ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function showConfirm(title, message, onOk) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirm-cancel');
+      const okBtn = document.getElementById('confirm-ok');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => { cleanup(); onOk(); };
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      localStorage.setItem('lichsu_dark', state.darkMode);
+      document.getElementById('dark-icon').className = state.darkMode
+        ? 'fa-solid fa-sun text-amber-400'
+        : 'fa-solid fa-moon';
+    }
+
+    function togglePaletteMobile() {
+      if (window.innerWidth >= 1024) return;
+      const body = document.getElementById('palette-body');
+      const chev = document.getElementById('palette-chevron');
+      body.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    // =========================================================================
+    // 5. FILTERS, SEARCH, SHUFFLE, TAGS
+    // =========================================================================
+    function updateCounts() {
+      document.getElementById('count-all').textContent = allQuestions.length;
+      document.getElementById('count-b6').textContent = allQuestions.filter(q => q.lesson === 'Bài 6').length;
+      document.getElementById('count-b7').textContent = allQuestions.filter(q => q.lesson === 'Bài 7').length;
+      document.getElementById('count-b8').textContent = allQuestions.filter(q => q.lesson === 'Bài 8').length;
+    }
+
+    function setLessonFilter(lesson) {
+      state.lessonFilter = lesson;
+      applyFiltersAndRender();
+    }
+
+    function setTypeFilter(type) {
+      state.typeFilter = type;
+      applyFiltersAndRender();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !state.searchQuery);
+      applyFiltersAndRender();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch('');
+    }
+
+    function toggleTags() {
+      state.hideTags = !state.hideTags;
+      document.getElementById('questions-container').classList.toggle('tag-hidden', state.hideTags);
+      document.getElementById('tag-toggle-label').textContent = state.hideTags ? 'Hiện Tag' : 'Ẩn Tag';
+      const btn = document.getElementById('btn-toggle-tags');
+      btn.classList.toggle('bg-blue-600', state.hideTags);
+      btn.classList.toggle('text-white', state.hideTags);
+      btn.classList.toggle('bg-slate-100', !state.hideTags);
+      btn.classList.toggle('text-slate-700', !state.hideTags);
+    }
+
+    function toggleExplanations() {
+      state.hideExplanations = !state.hideExplanations;
+      document.getElementById('questions-container').classList.toggle('exp-hidden', state.hideExplanations);
+      document.getElementById('exp-toggle-label').textContent = state.hideExplanations ? 'Hiện giải thích' : 'Ẩn giải thích';
+      const btn = document.getElementById('btn-toggle-exp');
+      btn.classList.toggle('bg-slate-200', state.hideExplanations);
+      btn.classList.toggle('text-slate-600', state.hideExplanations);
+      btn.classList.toggle('bg-emerald-50', !state.hideExplanations);
+      btn.classList.toggle('text-emerald-700', !state.hideExplanations);
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function shuffleAll() {
+      state.isShuffled = true;
+      // Shuffle question order inside current display list
+      displayQuestions = shuffleArray(displayQuestions);
+      // Shuffle options for 4MCQ and items for TF
+      allQuestions.forEach(q => {
+        if (q.type === '4MCQ') {
+          state.mcqOptionOrder[q.id] = shuffleArray([0, 1, 2, 3]);
+        } else if (q.type === 'TF') {
+          state.tfItemOrder[q.id] = shuffleArray(q.items.map((_, i) => i));
+        }
+      });
+      renderQuestions();
+      renderPalette();
+      showToast('Đã đảo thứ tự câu hỏi và đáp án/ý bên trong!', 'success');
+    }
+
+    function applyFiltersAndRender() {
+      updateCounts();
+      // Active style for filter buttons
+      document.querySelectorAll('.lesson-btn').forEach(btn => {
+        const active = btn.dataset.lesson === state.lessonFilter;
+        btn.className = `lesson-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+          active
+            ? 'bg-blue-600 text-white shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
+        }`;
+      });
+      document.querySelectorAll('.type-btn').forEach(btn => {
+        const active = btn.dataset.type === state.typeFilter;
+        btn.className = `type-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+          active
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
+        }`;
+      });
+
+      displayQuestions = allQuestions.filter(q => {
+        if (state.lessonFilter !== 'ALL' && q.lesson !== state.lessonFilter) return false;
+        if (state.typeFilter !== 'ALL' && q.type !== state.typeFilter) return false;
+        if (state.searchQuery) {
+          const inQ = q.question.toLowerCase().includes(state.searchQuery);
+          const inOpts = q.type === '4MCQ'
+            ? q.options.some(o => o.toLowerCase().includes(state.searchQuery))
+            : q.items.some(it => it.text.toLowerCase().includes(state.searchQuery));
+          if (!inQ && !inOpts) return false;
+        }
+        return true;
+      });
+
+      renderQuestions();
+      renderPalette();
+    }
+
+    // =========================================================================
+    // 6. MODE SWITCHING & EXAM TIMER
+    // =========================================================================
+    function setMode(mode) {
+      if (state.mode === mode) return;
+      if (state.mode === 'exam' && state.examStarted && !state.examSubmitted) {
+        showConfirm('Thoát chế độ thi thử?', 'Đồng hồ thi sẽ dừng và kết quả hiện tại chưa nộp sẽ bị xóa.', () => {
+          stopTimer();
+          state.examStarted = false;
+          state.examSubmitted = false;
+          state.mode = mode;
+          state.userAnswers = {};
+          state.tfGraded = {};
+          updateModeUI();
+          renderQuestions();
+          renderPalette();
+        });
+        return;
+      }
+      state.mode = mode;
+      state.userAnswers = {};
+      state.tfGraded = {};
+      state.examStarted = false;
+      state.examSubmitted = false;
+      stopTimer();
+      updateModeUI();
+      renderQuestions();
+      renderPalette();
+    }
+
+    function updateModeUI() {
+      const isPractice = state.mode === 'practice';
+      const activeCls = 'bg-blue-600 text-white shadow-sm';
+      const idleCls = 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+
+      document.getElementById('btn-mode-practice').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${isPractice ? activeCls : idleCls}`;
+      document.getElementById('btn-mode-exam').className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${!isPractice ? activeCls : idleCls}`;
+
+      document.getElementById('btn-mode-practice-m').className = `flex-1 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 border ${isPractice ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`;
+      document.getElementById('btn-mode-exam-m').className = `flex-1 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 border ${!isPractice ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`;
+
+      document.getElementById('exam-bar').classList.toggle('hidden', isPractice);
+      document.getElementById('btn-reset-practice').classList.toggle('hidden', !isPractice);
+
+      if (!isPractice) {
+        const mins = parseInt(document.getElementById('exam-duration').value, 10) || 30;
+        if (!state.examStarted && !state.examSubmitted) {
+          state.examTimeLeft = mins * 60;
+          updateTimerDisplay();
+        }
+        document.getElementById('exam-setup-controls').classList.toggle('hidden', state.examStarted || state.examSubmitted);
+        document.getElementById('btn-submit-exam').classList.toggle('hidden', !state.examStarted || state.examSubmitted);
+        document.getElementById('btn-reset-exam').classList.toggle('hidden', !state.examSubmitted);
+        document.getElementById('exam-result').classList.toggle('hidden', !state.examSubmitted);
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(state.examTimeLeft / 60).toString().padStart(2, '0');
+      const s = (state.examTimeLeft % 60).toString().padStart(2, '0');
+      document.getElementById('exam-timer').textContent = `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (state.examInterval) {
+        clearInterval(state.examInterval);
+        state.examInterval = null;
+      }
+    }
+
+    function startExam() {
+      const mins = parseInt(document.getElementById('exam-duration').value, 10) || 30;
+      state.examTimeLeft = mins * 60;
+      state.examStarted = true;
+      state.examSubmitted = false;
+      state.userAnswers = {};
+      state.tfGraded = {};
+      updateModeUI();
+      updateTimerDisplay();
+      renderQuestions();
+      renderPalette();
+      showToast(`Bắt đầu thi thử (${mins} phút). Chúc bạn làm bài tốt!`, 'info');
+
+      stopTimer();
+      state.examInterval = setInterval(() => {
+        state.examTimeLeft--;
+        updateTimerDisplay();
+        if (state.examTimeLeft <= 0) {
+          stopTimer();
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function submitExam(auto = false) {
+      const doSubmit = () => {
+        stopTimer();
+        state.examSubmitted = true;
+        state.examStarted = false;
+
+        // Calculate score on current displayQuestions
+        const mcqs = displayQuestions.filter(q => q.type === '4MCQ');
+        const tfs = displayQuestions.filter(q => q.type === 'TF');
+
+        let mcqCorrect = 0;
+        let tfItemsCorrect = 0;
+        let tfItemsTotal = 0;
+        let answeredCount = 0;
+
+        mcqs.forEach(q => {
+          if (state.userAnswers[q.id] !== undefined) {
+            answeredCount++;
+            if (state.userAnswers[q.id] === q.answer) mcqCorrect++;
+          }
+        });
+
+        tfs.forEach(q => {
+          const ansObj = state.userAnswers[q.id] || {};
+          const keys = Object.keys(ansObj);
+          if (keys.length > 0) answeredCount++;
+          q.items.forEach((it, idx) => {
+            tfItemsTotal++;
+            if (ansObj[idx] === it.answer) tfItemsCorrect++;
+          });
+        });
+
+        const totalPoints = mcqs.length + tfItemsTotal;
+        const earnedPoints = mcqCorrect + tfItemsCorrect;
+        const score10 = totalPoints > 0 ? (earnedPoints / totalPoints) * 10 : 0;
+
+        document.getElementById('res-score').textContent = score10.toFixed(2);
+        document.getElementById('res-mcq').textContent = `${mcqCorrect}/${mcqs.length}`;
+        document.getElementById('res-tf').textContent = `${tfItemsCorrect}/${tfItemsTotal}`;
+        const pct = displayQuestions.length > 0 ? Math.round((answeredCount / displayQuestions.length) * 100) : 0;
+        document.getElementById('res-answered').textContent = `${pct}%`;
+
+        updateModeUI();
+        renderQuestions();
+        renderPalette();
+        showToast(auto ? 'Hết giờ! Hệ thống đã tự động nộp bài.' : 'Đã nộp bài thành công!', 'success');
+      };
+
+      if (auto) {
+        doSubmit();
+      } else {
+        showConfirm('Nộp bài thi?', 'Bạn có chắc chắn muốn nộp bài và xem kết quả chi tiết?', doSubmit);
+      }
+    }
+
+    function resetExam() {
+      state.examStarted = false;
+      state.examSubmitted = false;
+      state.userAnswers = {};
+      state.tfGraded = {};
+      updateModeUI();
+      renderQuestions();
+      renderPalette();
+    }
+
+    function resetPracticeAnswers() {
+      showConfirm('Xóa toàn bộ lựa chọn?', 'Thao tác này sẽ đặt lại các câu trả lời bạn đã chọn để làm lại từ đầu.', () => {
+        state.userAnswers = {};
+        state.tfGraded = {};
+        renderQuestions();
+        renderPalette();
+        showToast('Đã xóa tất cả lựa chọn.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // 7. ANSWER INTERACTIONS
+    // =========================================================================
+    function selectMcqAnswer(qId, origOptIdx) {
+      if (state.mode === 'exam' && !state.examStarted) {
+        showToast('Hãy bấm "Bắt đầu thi" để làm bài!', 'warning');
+        return;
+      }
+      if (state.mode === 'exam' && state.examSubmitted) return;
+      state.userAnswers[qId] = origOptIdx;
+      renderQuestions();
+      renderPalette();
+    }
+
+    function selectTfAnswer(qId, origItemIdx, val) {
+      if (state.mode === 'exam' && !state.examStarted) {
+        showToast('Hãy bấm "Bắt đầu thi" để làm bài!', 'warning');
+        return;
+      }
+      if (state.mode === 'exam' && state.examSubmitted) return;
+      if (state.mode === 'practice' && state.tfGraded[qId]) return; // Locked after graded
+      if (!state.userAnswers[qId]) state.userAnswers[qId] = {};
+      state.userAnswers[qId][origItemIdx] = val;
+      renderQuestions();
+      renderPalette();
+    }
+
+    function gradeTfQuestion(qId) {
+      const q = allQuestions.find(x => x.id === qId);
+      if (!q) return;
+      const ans = state.userAnswers[qId] || {};
+      if (Object.keys(ans).length < q.items.length) {
+        showToast('Vui lòng chọn đủ cả 4 ý (a, b, c, d) trước khi chấm điểm!', 'warning');
+        return;
+      }
+      state.tfGraded[qId] = true;
+      renderQuestions();
+      renderPalette();
+    }
+
+    function resetTfQuestion(qId) {
+      delete state.userAnswers[qId];
+      delete state.tfGraded[qId];
+      renderQuestions();
+      renderPalette();
+    }
+
+    // =========================================================================
+    // 8. RENDER QUESTIONS & PALETTE
+    // =========================================================================
+    function getLevelBadge(level) {
+      const map = {
+        NB: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+        TH: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+        VD: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
+      };
+      return map[level] || 'bg-slate-100 text-slate-700';
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.classList.toggle('tag-hidden', state.hideTags);
+      container.classList.toggle('exp-hidden', state.hideExplanations);
+
+      if (displayQuestions.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-10 text-center">
+            <i class="fa-solid fa-folder-open text-4xl text-slate-300 dark:text-slate-600 mb-3"></i>
+            <p class="text-slate-500 dark:text-slate-400 font-medium">Không tìm thấy câu hỏi nào phù hợp với bộ lọc hiện tại.</p>
+          </div>`;
+        return;
+      }
+
+      const mcqList = displayQuestions.filter(q => q.type === '4MCQ');
+      const tfList = displayQuestions.filter(q => q.type === 'TF');
+
+      let html = '';
+      let globalIdx = 1;
+
+      // Section I: 4MCQ
+      if (mcqList.length > 0) {
+        html += `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-base sm:text-lg font-extrabold text-blue-900 dark:text-blue-300 flex items-center gap-2">
+                <span class="w-2 h-6 rounded-full bg-blue-600"></span>
+                PHẦN I. CÂU TRẮC NGHIỆM 4 LỰA CHỌN (${mcqList.length} câu)
+              </h2>
+            </div>`;
+        mcqList.forEach(q => {
+          html += renderMcqCard(q, globalIdx++);
+        });
+        html += `</div>`;
+      }
+
+      // Section II: TF
+      if (tfList.length > 0) {
+        html += `
+          <div class="space-y-4 ${mcqList.length > 0 ? 'pt-4' : ''}">
+            <div class="flex items-center justify-between px-1">
+              <h2 class="text-base sm:text-lg font-extrabold text-indigo-900 dark:text-indigo-300 flex items-center gap-2">
+                <span class="w-2 h-6 rounded-full bg-indigo-600"></span>
+                PHẦN II. CÂU TRẮC NGHIỆM ĐÚNG / SAI (${tfList.length} câu)
+              </h2>
+            </div>`;
+        tfList.forEach(q => {
+          html += renderTfCard(q, globalIdx++);
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderMcqCard(q, num) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const order = state.mcqOptionOrder[q.id] || [0, 1, 2, 3];
+      const userAns = state.userAnswers[q.id];
+      const hasAnswered = userAns !== undefined;
+      const showFeedback = (state.mode === 'practice' && hasAnswered) || (state.mode === 'exam' && state.examSubmitted);
+
+      let optionsHtml = '';
+      order.forEach((origIdx, dispIdx) => {
+        const text = q.options[origIdx] || '';
+        const isSelected = userAns === origIdx;
+        const isCorrect = q.answer === origIdx;
+
+        let cls = 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-slate-700 dark:text-slate-200';
+        let labelCls = 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300';
+        let textCls = '';
+        let icon = '';
+
+        if (showFeedback) {
+          if (isCorrect) {
+            cls = 'bg-emerald-50 dark:bg-emerald-900/25 border-emerald-500 text-emerald-900 dark:text-emerald-200';
+            labelCls = 'bg-emerald-600 border-emerald-600 text-white';
+            textCls = 'correct-highlight';
+            icon = '<i class="fa-solid fa-circle-check text-emerald-600 dark:text-emerald-400 shrink-0 ml-2"></i>';
+          } else if (isSelected && !isCorrect) {
+            cls = 'bg-rose-50 dark:bg-rose-900/25 border-rose-500 text-rose-900 dark:text-rose-200';
+            labelCls = 'bg-rose-600 border-rose-600 text-white';
+            icon = '<i class="fa-solid fa-circle-xmark text-rose-600 dark:text-rose-400 shrink-0 ml-2"></i>';
+          }
+        } else if (isSelected) {
+          cls = 'bg-blue-50 dark:bg-blue-900/30 border-blue-600 text-blue-900 dark:text-blue-100';
+          labelCls = 'bg-blue-600 border-blue-600 text-white';
+        }
+
+        optionsHtml += `
+          <button onclick="selectMcqAnswer('${q.id}', ${origIdx})"
+            class="w-full text-left p-3 rounded-xl border transition flex items-start gap-2.5 ${cls}">
+            <span class="w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${labelCls}">${letters[dispIdx]}</span>
+            <span class="text-sm leading-relaxed flex-1 ${textCls}">${text}</span>
+            ${icon}
+          </button>`;
+      });
+
+      const expHtml = (showFeedback && q.explanation) ? `
+        <div class="q-exp mt-3.5 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed flex items-start gap-2.5 animate-fadeIn">
+          <i class="fa-solid fa-lightbulb text-amber-500 dark:text-amber-400 mt-0.5 shrink-0"></i>
+          <div><strong class="font-bold">Giải thích:</strong> ${q.explanation}</div>
+        </div>` : '';
+
+      return `
+        <article id="card-${q.id}" class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 sm:p-5 transition hover:shadow-md">
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Câu ${num}</span>
+            <span class="q-tag px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">${q.lesson}</span>
+            <span class="q-tag px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">[${q.code}]</span>
+            <span class="q-tag px-2 py-0.5 rounded-lg text-[11px] font-bold ${getLevelBadge(q.level)}">[${q.level}]</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed mb-3.5">${q.question}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${optionsHtml}
+          </div>
+          ${expHtml}
+        </article>`;
+    }
+
+    function renderTfCard(q, num) {
+      const subLetters = ['a', 'b', 'c', 'd'];
+      const order = state.tfItemOrder[q.id] || q.items.map((_, i) => i);
+      const ansObj = state.userAnswers[q.id] || {};
+      const selectedCount = Object.keys(ansObj).length;
+      const isGraded = (state.mode === 'practice' && state.tfGraded[q.id]) || (state.mode === 'exam' && state.examSubmitted);
+      const allSelected = selectedCount === q.items.length;
+
+      let rowsHtml = '';
+      order.forEach((origIdx, dispIdx) => {
+        const item = q.items[origIdx];
+        const userVal = ansObj[origIdx]; // true | false | undefined
+        const isTrueCorrect = item.answer === true;
+
+        let rowBg = 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700';
+        let badgeHtml = '';
+
+        if (isGraded) {
+          const isRight = userVal === item.answer;
+          rowBg = isRight
+            ? 'bg-emerald-50/70 dark:bg-emerald-900/20 border-emerald-400 dark:border-emerald-700'
+            : 'bg-rose-50/70 dark:bg-rose-900/20 border-rose-400 dark:border-rose-700';
+          badgeHtml = isRight
+            ? `<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 ml-1"><i class="fa-solid fa-check"></i> Đúng</span>`
+            : `<span class="text-xs font-bold text-rose-600 dark:text-rose-400 ml-1"><i class="fa-solid fa-xmark"></i> Sai (ĐA: <u class="font-extrabold">${item.answer ? 'Đúng' : 'Sai'}</u>)</span>`;
+        }
+
+        const btnTrueCls = userVal === true
+          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-blue-400';
+        const btnFalseCls = userVal === false
+          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+          : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-blue-400';
+
+        rowsHtml += `
+          <div class="p-3 rounded-xl border flex flex-col gap-2 ${rowBg}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="text-sm leading-relaxed flex-1">
+                <span class="font-bold text-indigo-700 dark:text-indigo-400 mr-1">${subLetters[dispIdx]})</span>
+                <span class="${isGraded && isTrueCorrect ? 'correct-highlight' : ''}">${item.text}</span>
+                ${badgeHtml}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="selectTfAnswer('${q.id}', ${origIdx}, true)" ${isGraded ? 'disabled' : ''}
+                  class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${btnTrueCls} ${isGraded ? 'opacity-80 cursor-default' : ''}">Đúng</button>
+                <button onclick="selectTfAnswer('${q.id}', ${origIdx}, false)" ${isGraded ? 'disabled' : ''}
+                  class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${btnFalseCls} ${isGraded ? 'opacity-80 cursor-default' : ''}">Sai</button>
+              </div>
+            </div>
+            ${(isGraded && item.explanation) ? `
+              <div class="q-exp pl-5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed flex items-start gap-1.5">
+                <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                <span>${item.explanation}</span>
+              </div>` : ''}
+          </div>`;
+      });
+
+      const tfSummaryExp = (isGraded && q.explanation) ? `
+        <div class="q-exp mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed flex items-start gap-2.5 animate-fadeIn">
+          <i class="fa-solid fa-lightbulb text-amber-500 dark:text-amber-400 mt-0.5 shrink-0"></i>
+          <div><strong class="font-bold">Ghi nhớ:</strong> ${q.explanation}</div>
+        </div>` : '';
+
+      let footerHtml = '';
+      if (state.mode === 'practice') {
+        if (!isGraded) {
+          footerHtml = `
+            <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium ${allSelected ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">
+                <i class="fa-solid ${allSelected ? 'fa-circle-check' : 'fa-circle-exclamation'} mr-1"></i>
+                Đã chọn ${selectedCount}/${q.items.length} ý ${!allSelected ? '(phải chọn đủ 4 ý mới chấm điểm)' : ''}
+              </span>
+              <button onclick="gradeTfQuestion('${q.id}')"
+                class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                  allSelected
+                    ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow'
+                    : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                }">
+                <i class="fa-solid fa-spell-check"></i> Chấm điểm câu này
+              </button>
+            </div>`;
+        } else {
+          const rightCnt = q.items.filter((it, idx) => ansObj[idx] === it.answer).length;
+          footerHtml = `
+            <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">Kết quả: Đúng ${rightCnt}/${q.items.length} ý</span>
+              <button onclick="resetTfQuestion('${q.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-200 transition">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Làm lại câu này
+              </button>
+            </div>`;
+        }
+      }
+
+      return `
+        <article id="card-${q.id}" class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-indigo-200/80 dark:border-indigo-900/60 p-4 sm:p-5 transition hover:shadow-md">
+          <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Câu ${num}</span>
+            <span class="q-tag px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold">Đúng/Sai</span>
+            <span class="q-tag px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">${q.lesson}</span>
+            <span class="q-tag px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">[${q.code}]</span>
+            <span class="q-tag px-2 py-0.5 rounded-lg text-[11px] font-bold ${getLevelBadge(q.level)}">[${q.level}]</span>
+          </div>
+          <h3 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed mb-3.5">${q.question}</h3>
+          <div class="space-y-2">${rowsHtml}</div>
+          ${tfSummaryExp}
+          ${footerHtml}
+        </article>`;
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('palette-grid');
+      document.getElementById('palette-count').textContent = displayQuestions.length;
+
+      let done = 0, correct = 0, wrong = 0;
+      let html = '';
+
+      displayQuestions.forEach((q, idx) => {
+        let statusCls = 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600';
+
+        if (q.type === '4MCQ') {
+          const ans = state.userAnswers[q.id];
+          if (ans !== undefined) {
+            done++;
+            const show = state.mode === 'practice' || state.examSubmitted;
+            if (show) {
+              if (ans === q.answer) {
+                correct++;
+                statusCls = 'bg-emerald-500 text-white';
+              } else {
+                wrong++;
+                statusCls = 'bg-rose-500 text-white';
+              }
+            } else {
+              statusCls = 'bg-blue-500 text-white';
+            }
+          }
+        } else if (q.type === 'TF') {
+          const ans = state.userAnswers[q.id] || {};
+          const count = Object.keys(ans).length;
+          if (count > 0) done++;
+          const graded = (state.mode === 'practice' && state.tfGraded[q.id]) || (state.mode === 'exam' && state.examSubmitted);
+          if (graded) {
+            const allRight = q.items.every((it, i) => ans[i] === it.answer);
+            if (allRight) {
+              correct++;
+              statusCls = 'bg-emerald-500 text-white';
+            } else {
+              wrong++;
+              statusCls = 'bg-rose-500 text-white';
+            }
+          } else if (count > 0) {
+            statusCls = 'bg-blue-500 text-white';
+          }
+        }
+
+        html += `<button onclick="jumpToQuestion('${q.id}')" class="h-8 rounded-lg text-xs font-bold transition ${statusCls}">${idx + 1}</button>`;
+      });
+
+      grid.innerHTML = html;
+      document.getElementById('stat-done').textContent = done;
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-wrong').textContent = wrong;
+    }
+
+    function jumpToQuestion(qId) {
+      const el = document.getElementById(`card-${qId}`);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+        el.classList.add('ring-2', 'ring-blue-500');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-blue-500'), 1200);
+      }
+    }
+
+    // =========================================================================
+    // 9. QUESTION MANAGER (CRUD + LOCALSTORAGE)
+    // =========================================================================
+    function openManagerModal() {
+      document.getElementById('manager-modal').classList.remove('hidden');
+      document.getElementById('manager-modal').classList.add('flex');
+      switchManagerTab('list');
+    }
+
+    function closeManagerModal() {
+      document.getElementById('manager-modal').classList.add('hidden');
+      document.getElementById('manager-modal').classList.remove('flex');
+    }
+
+    function switchManagerTab(tab) {
+      const isList = tab === 'list';
+      document.getElementById('mgr-panel-list').classList.toggle('hidden', !isList);
+      document.getElementById('mgr-panel-form').classList.toggle('hidden', isList);
+
+      document.getElementById('mgr-tab-list').className = `px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 transition ${isList ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700'}`;
+      document.getElementById('mgr-tab-form').className = `px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 transition ${!isList ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-slate-500 hover:text-slate-700'}`;
+
+      if (isList) renderManagerTable();
+    }
+
+    function toggleFormTypeFields() {
+      const type = document.getElementById('form-type').value;
+      document.getElementById('form-mcq-fields').classList.toggle('hidden', type !== '4MCQ');
+      document.getElementById('form-tf-fields').classList.toggle('hidden', type !== 'TF');
+    }
+
+    function renderManagerTable() {
+      const kw = document.getElementById('mgr-search').value.trim().toLowerCase();
+      const fType = document.getElementById('mgr-filter-type').value;
+      const fLesson = document.getElementById('mgr-filter-lesson').value;
+
+      const list = allQuestions.filter(q => {
+        if (fType !== 'ALL' && q.type !== fType) return false;
+        if (fLesson !== 'ALL' && q.lesson !== fLesson) return false;
+        if (kw && !q.question.toLowerCase().includes(kw) && !q.lesson.toLowerCase().includes(kw) && !q.level.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('mgr-table-body');
+      tbody.innerHTML = list.map(q => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+          <td class="px-3 py-2.5"><span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${q.type === '4MCQ' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'}">${q.type}</span></td>
+          <td class="px-3 py-2.5 font-medium whitespace-nowrap">${q.lesson}</td>
+          <td class="px-3 py-2.5"><span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${getLevelBadge(q.level)}">${q.level}</span></td>
+          <td class="px-3 py-2.5 max-w-md truncate" title="${q.question.replace(/"/g, '&quot;')}">${q.question}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">
+            <button onclick="editQuestion('${q.id}')" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30" title="Sửa"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button onclick="deleteQuestion('${q.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>`).join('') || `<tr><td colspan="5" class="p-6 text-center text-slate-400">Không có câu hỏi nào.</td></tr>`;
+    }
+
+    function resetQuestionForm() {
+      document.getElementById('form-id').value = '';
+      document.getElementById('form-type').value = '4MCQ';
+      document.getElementById('form-lesson').value = 'Bài 6';
+      document.getElementById('form-level').value = 'NB';
+      document.getElementById('form-question').value = '';
+      document.getElementById('form-explanation').value = '';
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`form-opt-${i}`).value = '';
+        document.getElementById(`form-tf-${i}`).value = '';
+        document.getElementById(`form-tf-ans-${i}`).value = 'true';
+        document.getElementById(`form-tf-exp-${i}`).value = '';
+      }
+      document.querySelector('input[name="mcq-correct"][value="0"]').checked = true;
+      toggleFormTypeFields();
+    }
+
+    function editQuestion(id) {
+      const q = allQuestions.find(x => x.id === id);
+      if (!q) return;
+      resetQuestionForm();
+      document.getElementById('form-id').value = q.id;
+      document.getElementById('form-type').value = q.type;
+      document.getElementById('form-lesson').value = q.lesson;
+      document.getElementById('form-level').value = q.level;
+      document.getElementById('form-question').value = q.question;
+      document.getElementById('form-explanation').value = q.explanation || '';
+      toggleFormTypeFields();
+
+      if (q.type === '4MCQ') {
+        q.options.forEach((opt, i) => {
+          document.getElementById(`form-opt-${i}`).value = opt;
+        });
+        const radio = document.querySelector(`input[name="mcq-correct"][value="${q.answer}"]`);
+        if (radio) radio.checked = true;
+      } else {
+        q.items.forEach((it, i) => {
+          document.getElementById(`form-tf-${i}`).value = it.text;
+          document.getElementById(`form-tf-ans-${i}`).value = String(it.answer);
+          document.getElementById(`form-tf-exp-${i}`).value = it.explanation || '';
+        });
+      }
+      switchManagerTab('form');
+    }
+
+    function saveQuestionForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-id').value || ('q-' + Date.now());
+      const type = document.getElementById('form-type').value;
+      const lesson = document.getElementById('form-lesson').value;
+      const level = document.getElementById('form-level').value;
+      const question = document.getElementById('form-question').value.trim();
+      const explanation = document.getElementById('form-explanation').value.trim();
+
+      let obj = {
+        id, type, lesson, level,
+        code: type === '4MCQ' ? 'TN1' : 'TN2',
+        question,
+        explanation
+      };
+
+      if (type === '4MCQ') {
+        const opts = [0, 1, 2, 3].map(i => document.getElementById(`form-opt-${i}`).value.trim());
+        if (opts.some(o => !o)) {
+          showToast('Vui lòng nhập đầy đủ cả 4 phương án A, B, C, D!', 'warning');
+          return;
+        }
+        const checked = document.querySelector('input[name="mcq-correct"]:checked');
+        obj.options = opts;
+        obj.answer = checked ? parseInt(checked.value, 10) : 0;
+      } else {
+        const items = [0, 1, 2, 3].map(i => ({
+          text: document.getElementById(`form-tf-${i}`).value.trim(),
+          answer: document.getElementById(`form-tf-ans-${i}`).value === 'true',
+          explanation: document.getElementById(`form-tf-exp-${i}`).value.trim()
+        }));
+        if (items.some(it => !it.text)) {
+          showToast('Vui lòng nhập đầy đủ cả 4 ý a, b, c, d!', 'warning');
+          return;
+        }
+        obj.items = items;
+      }
+
+      const existIdx = allQuestions.findIndex(x => x.id === id);
+      if (existIdx >= 0) {
+        allQuestions[existIdx] = obj;
+        showToast('Đã cập nhật câu hỏi thành công!', 'success');
+      } else {
+        allQuestions.push(obj);
+        showToast('Đã thêm câu hỏi mới!', 'success');
+      }
+
+      saveQuestionsToStorage();
+      applyFiltersAndRender();
+      resetQuestionForm();
+      switchManagerTab('list');
+    }
+
+    function deleteQuestion(id) {
+      showConfirm('Xóa câu hỏi?', 'Câu hỏi này sẽ bị xóa khỏi danh sách của bạn.', () => {
+        allQuestions = allQuestions.filter(q => q.id !== id);
+        delete state.userAnswers[id];
+        delete state.tfGraded[id];
+        saveQuestionsToStorage();
+        applyFiltersAndRender();
+        renderManagerTable();
+        showToast('Đã xóa câu hỏi.', 'info');
+      });
+    }
+
+    function restoreDefaultData() {
+      showConfirm('Khôi phục dữ liệu gốc?', 'Toàn bộ câu hỏi bạn đã thêm/sửa sẽ được thay thế bằng bộ 76 câu 4MCQ + 3 câu Đúng/Sai gốc.', () => {
+        allQuestions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+        state.userAnswers = {};
+        state.tfGraded = {};
+        saveQuestionsToStorage();
+        applyFiltersAndRender();
+        renderManagerTable();
+        showToast('Đã khôi phục dữ liệu gốc!', 'success');
+      });
+    }
+
+    // Boot app
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
